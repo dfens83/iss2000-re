@@ -28,7 +28,7 @@ restores what is found and, later, a native PC port.
    this; do not weaken them. **Only exception** (owner decision, 2026-12-13):
    the reference images listed in `assets/physical-media/`, `assets/gameplay/`
    and `docs/references/` (box front, one menu screenshot, the two manual
-   spreads on the career mode), each under 1 MiB and with an attribution
+   pages on the career mode), each under 1 MiB and with an attribution
    README. Do not add more third-party media (no video, GIF, full manual,
    box back) without the owner's explicit approval.
 2. **Never load the ROM into context** with Read or `cat`/`xxd` of large
@@ -123,6 +123,9 @@ rom/                 owner's ROM, git-ignored (expected: rom/baserom.z64)
 - Windows host: Project64 3.x+ (debugger, memory search, breakpoints),
   Ghidra + JDK 21 + N64LoaderWV extension.
 - Later phases: splat, m2c, asm-differ, N64Recomp.
+- Full dependency list per phase: `docs/setup.md`; check with
+  `python3 tools/check_env.py`. In WSL, nvm Node needs an interactive
+  shell (`bash -ic`).
 
 ## Slash commands
 

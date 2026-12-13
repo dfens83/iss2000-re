@@ -36,9 +36,11 @@ Scripts used (original code, in this repo):
    `\\wsl.localhost\Ubuntu-22.04\home\dfens83\claude\code\iss2000-re\`.
 3. **Open the ROM:** `rom\baserom.z64` at the same path (or copy it to a
    Windows folder; never into a synced/shared folder).
-4. Use the **Interpreter** CPU core if breakpoints or script hooks do not
-   fire (Options → Configuration → the game's settings → CPU core style).
-   Recompiler cores can skip exec hooks.
+4. **Required:** set the CPU core to **Interpreter** (Options →
+   Configuration → the game's settings → CPU core style). With the
+   recompiler cores, exec hooks and breakpoints are skipped or fire
+   unreliably, so the scripts in `tools/pj64/` do not work as expected
+   (confirmed in our tests on 2026-12-12).
 
 ## 1. Confirm the addresses (2 min)
 

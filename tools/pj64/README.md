@@ -17,8 +17,9 @@ Brazilian Gradiente cartridge.
 2. Copy `career_watch.js` into the `Scripts` folder next to `Project64.exe`
    (create it if missing; under `Program Files` this needs administrator
    rights once).
-3. Set the game's CPU core to **Interpreter** (game settings), so exec hooks
-   are never skipped.
+3. **Required:** set the game's CPU core to **Interpreter** (Options →
+   Configuration → game settings → CPU core style). With the recompiler
+   cores, exec hooks are skipped and the scripts do not work as expected.
 
 ## Use
 

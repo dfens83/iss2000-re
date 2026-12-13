@@ -62,7 +62,11 @@ cd iss2000-re
 git config core.hooksPath .githooks      # enables the anti-ROM commit guard
 python3 tools/rom_info.py rom/YOUR_FILE --convert rom/baserom.z64
 python3 tools/find_strings.py rom/baserom.z64 --entropy
+python3 tools/check_env.py              # lists missing dependencies
 ```
+
+Dependencies by phase (Python only for the scripts; Project64 on Windows
+for the emulator work): [`docs/setup.md`](docs/setup.md).
 
 Full guide: [`docs/phase1-guide.md`](docs/phase1-guide.md) ·
 Findings: [`docs/career-mode-findings.md`](docs/career-mode-findings.md) ·
@@ -91,7 +95,7 @@ dump of a cartridge you own.
 
 A few reference images are included for identification and commentary: the
 front of the Brazilian box, one Main Select screenshot, and the two manual
-spreads that describe the career mode (not the whole manual). The
+pages that describe the career mode (not the whole manual). The
 maintainers own the original copy shown. These images are © Konami /
 Nintendo / Gradiente, are **not** covered by the MIT License, and will be
 removed on request of the rights holders. See the README in each of
