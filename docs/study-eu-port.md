@@ -2,6 +2,14 @@
 
 Status: **planned** (registered 2026-11-01). It starts after Phase 1, Step 1.
 
+> **Update 2026-12-13.** The premise changed: the career mode is present
+> (hidden) in the NA/BR ROM. The question is now whether it matches the
+> EU one and what differs, not a full port. A first metadata-only
+> comparison ([`notes/na-vs-eu-sections.md`](../notes/na-vs-eu-sections.md))
+> finds the NA career overlays laid out differently from three
+> unmatched EU sections. The method below still applies to the
+> instruction-level comparison.
+
 ## Goal
 
 1. Compare the Brazilian ROM against the European ROM.

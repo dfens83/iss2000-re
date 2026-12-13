@@ -49,6 +49,17 @@ The manual describes Career on pages 15–16
 | 2 | Right-side tile corruption on career backgrounds | Setup normally done by the removed menu path may be missing |
 | 3 | Garbled glyphs in some names/messages | Possibly untranslated text or a missing font |
 
+## NA vs EU (preliminary)
+
+Public N64Recomp symbol files from
+[Mabec-games/ISS2000-RECOMP](https://github.com/Mabec-games/ISS2000-RECOMP) list every code section and function size
+of both builds. Matched by function-size fingerprints, the game lines up
+section by section, except the two NA career code overlays (ROM
+`0x519050` and `0x53AAB0`, loaded in the Expansion Pak range). They have
+no counterpart in the same order, while three EU sections of similar
+total size have no NA match. The EU career mode is likely laid out or
+built differently, not a byte copy. Details: [`notes/na-vs-eu-sections.md`](../notes/na-vs-eu-sections.md).
+
 ## Hypotheses
 
 - **H1** (NA build, mode removed): NA build confirmed; "removed" rejected.
@@ -69,6 +80,7 @@ Details: `notes/hypotheses.md`.
 | `tools/find_xrefs.py` | Find MIPS `lui`/`addiu` pairs that build a constant |
 | `tools/overlay_map.py` | List every ROM→RAM DMA copy (overlay map) |
 | `tools/mips_peek.py` | Disassemble small ROM windows |
+| `tools/compare_syms.py` | Match two builds' code sections by function sizes (no ROM needed) |
 | `tools/pj64/` | Project64 script and its offline test (see its README) |
 
 ## Next
@@ -76,5 +88,7 @@ Details: `notes/hypotheses.md`.
 1. Run the mode-byte test (issue 1). If it hangs: pause, record the PC in
    Debugger → Commands and the last console lines.
 2. Investigate issues 2 and 3.
-3. Phase 2: turn the RAM redirect into a permanent ROM patch (BPS), e.g. a
+3. Compare the NA career overlays with the three EU candidate sections
+   at instruction level (needs an owned EU dump).
+4. Phase 2: turn the RAM redirect into a permanent ROM patch (BPS), e.g. a
    restored Main Select entry.

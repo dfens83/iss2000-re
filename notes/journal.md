@@ -308,3 +308,18 @@ Newest entries at the bottom. Format: see `.claude/commands/log.md`.
 - Hypotheses affected: none.
 - Next step: mode-byte test at the Test Match screen.
 
+## 2026-12-13 — NA vs EU code sections (metadata only)
+
+- Done: compared the public N64Recomp symbol files of
+  `Mabec-games/ISS2000-RECOMP` (US Rev 1 vs EU En/De) with the new
+  `tools/compare_syms.py`, matching sections by function-size
+  fingerprints. No EU ROM used.
+- Evidence: 58 of 66 US sections match at ≥ 85%. The only sections with
+  order < 75% are the NA career overlays ROM `0x519050` (8%) and
+  `0x53AAB0` (11%). EU sections `0x516CE0`, `0x523120`, `0x564670` have
+  no NA match. Details and reproduction in `notes/na-vs-eu-sections.md`.
+- Result: EU career code likely exists in those three sections but is
+  laid out differently from NA's; `0x519050` classified as career code.
+- Hypotheses affected: none directly (H3 stays confirmed).
+- Next step: instruction-level comparison needs an owned EU dump.
+

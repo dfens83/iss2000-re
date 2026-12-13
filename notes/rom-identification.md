@@ -81,5 +81,5 @@ EverDrive64, `S` SummerCart64, `V` Project64 / Mupen64Plus, `Z` ares.
 | Europe (Fr,It) | `NISY` | `b0505e13ba0f029ea735378c50b224fd618be302` |
 
 Source: `mroach/rom64` `dat/roms.dat.xml` on GitHub. The same three
-Rev 1 / EU hashes appear in `Mabec-games/ISS2000-RECOMP`
+Rev 1 / EU hashes appear in [Mabec-games/ISS2000-RECOMP](https://github.com/Mabec-games/ISS2000-RECOMP)
 `src/iss_version.cpp`.

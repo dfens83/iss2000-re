@@ -21,7 +21,7 @@ Career-related rows from `python3 tools/overlay_map.py rom/baserom.z64`:
 
 | ROM range | Size | RAM dest | Loader (RAM) | Content |
 |-----------|------|----------|--------------|---------|
-| `0x519050`–`0x536E60` | `0x1DE10` | `0x80410000` | — | (not yet classified) |
+| `0x519050`–`0x536E60` | `0x1DE10` | `0x80410000` | — | career code (scene starts `0x804108E4`, `0x8041F970` run during career, journal 2026-12-12; code part `0x110F4`, 652 functions per `notes/na-vs-eu-sections.md`) |
 | `0x536E60`–`0x53AAB0` | `0x03C50` | `0x8042E120` | `0x800577F8` | data |
 | **`0x53AAB0`–`0x57E610`** | **`0x43B60`** | **`0x804B2480`** | `0x80057710` | **MIPS code**: 291 `jr ra`, 175 `addiu sp,sp,-n`, 1523 `jal`; text lists (cast, positions) near its end |
 | `0x57E610`–`0x596E80` | `0x18870` | `0x804FBF00` | `0x80057870` | ability/skill texts (`0x57E610` = first entry) |
