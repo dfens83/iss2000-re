@@ -1,0 +1,68 @@
+# Career mode in the Brazilian ISS 2000 — findings (2026-12-12/13)
+
+One-page summary of Phase 1 so far. Every claim links to the note that
+holds its evidence and reproduction steps.
+
+## Answer so far
+
+The career ("Success") mode described in the Brazilian manual **is in the
+cartridge**. Only its menu entry is missing. When its entry function is
+called, it boots and runs through save-file selection, player creation,
+squad and story scenes. Starting its first match still hangs.
+
+## How we got here
+
+| Step | Question | Method | Result | Evidence |
+|------|----------|--------|--------|----------|
+| 1 | Which build is the Brazilian cartridge? | Dump with N64xCart-Dumper; `tools/rom_info.py`; No-Intro DAT match | Byte-identical to **USA (En,Es) (Rev 1)**, `NISE`, CIC 6102, no save chip | `notes/rom-identification.md` |
+| 2 | Is career text in the ROM? | ASCII search negative → `tools/relative_search.py` found a custom text table → `tools/text_dump.py` | Full **English career script**, cast (Dorm Mother, Fortune Teller…), training-ability texts; story is English-only | `notes/step2-text-search.md` |
+| 3a | Is career code in the ROM? | `tools/find_xrefs.py`, `tools/overlay_map.py`, `tools/mips_peek.py` | **271 KB code overlay** (ROM `0x53AAB0`–`0x57E610` → RAM `0x804B2480`), loaders, entry functions `0x801BB640` / `0x801BB728` | `notes/step3-static-chain.md` |
+| 3b | Does it run? | Project64 3.0.1 + `tools/pj64/career_watch.js`: swap Main Select start `0x803C2FB0` → `0x801BB640` | **CAREER title → File Select → creation → squad → Test Match → story** | `notes/journal.md`, `docs/step3-pj64-runbook.md` |
+
+## What runs (observed in Project64, Interpreter core)
+
+1. Title card "CAREER — International Superstar Soccer 2000".
+2. File Select: two save files, New Start / Delete File (saves go to the
+   Controller Pak; the cartridge has no save chip).
+3. Player creation: country (international list, **Brazil included**), face
+   type, name (keyboard with accented letters), height, position, home town
+   (Brazilian cities for Brazil), home uniform, club flag.
+4. Squad screen, "Test Match" (own club vs "Test TM"), a story scene.
+
+## Open issues
+
+| # | Issue | Lead |
+|---|-------|------|
+| 1 | Starting the Test Match → black screen, hang | Mode byte `0x80130854` stays 0; entry B writes 5 and the front-end tests 5/1. Next test: set it to 5 before StartGame |
+| 2 | Right-side tile corruption on career backgrounds | Setup normally done by the removed menu path may be missing |
+| 3 | Garbled glyphs in some names/messages | Possibly untranslated text or a missing font |
+
+## Hypotheses
+
+- **H1** (NA build, mode removed): NA build confirmed; "removed" rejected.
+  Only the access was removed.
+- **H2** (EU-based ROM): weakened. It is the NA build.
+- **H3** (leftover code without menu entry): **confirmed**.
+- **H4** (region gate): weakened. No gate needed; the menu entry is simply
+  absent.
+
+Details: `notes/hypotheses.md`.
+
+## Tools added
+
+| Tool | Purpose |
+|------|---------|
+| `tools/relative_search.py` | Find text stored with an unknown character table |
+| `tools/text_dump.py` | Decode the game's text table; search and dump |
+| `tools/find_xrefs.py` | Find MIPS `lui`/`addiu` pairs that build a constant |
+| `tools/overlay_map.py` | List every ROM→RAM DMA copy (overlay map) |
+| `tools/mips_peek.py` | Disassemble small ROM windows |
+| `tools/pj64/` | Project64 script and its offline test (see its README) |
+
+## Next
+
+1. Run the mode-byte test (issue 1). If it hangs: pause, record the PC in
+   Debugger → Commands and the last console lines.
+2. Investigate issues 2 and 3.
+3. Phase 2: turn the RAM redirect into a permanent ROM patch (BPS), e.g. a
+   restored Main Select entry.

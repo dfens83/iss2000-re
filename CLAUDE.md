@@ -102,7 +102,9 @@ README.md            public overview
 .claude/             Claude Code settings and slash commands
 .githooks/           pre-commit guard against ROM commits
 tools/               analysis scripts (Python 3, stdlib only)
+tools/pj64/          Project64 scripts + offline test (README inside)
 docs/                guides and technical documentation
+                     (summary: docs/career-mode-findings.md)
 notes/               journal, hypotheses, ROM identification (evidence)
 notes/dumps/         bulk outputs, git-ignored
 rom/                 owner's ROM, git-ignored (expected: rom/baserom.z64)
