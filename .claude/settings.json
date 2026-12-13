@@ -14,10 +14,15 @@
       "Bash(git push:*)"
     ],
     "deny": [
-      "Read(./rom/**)",
       "Read(./**/*.z64)",
       "Read(./**/*.v64)",
       "Read(./**/*.n64)",
+      "Read(./**/*.rom)",
+      "Read(./**/*.bin)",
+      "Read(./**/*.eep)",
+      "Read(./**/*.sra)",
+      "Read(./**/*.fla)",
+      "Read(./**/*.mpk)",
       "Bash(git add -f:*)",
       "Bash(git add --force:*)"
     ]

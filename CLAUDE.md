@@ -28,7 +28,11 @@ restores what is found and, later, a native PC port.
    this; do not weaken them.
 2. **Never load the ROM into context** with Read or `cat`/`xxd` of large
    ranges. Use the scripts in `tools/`, and print only small, targeted ranges
-   (offsets + a few dozen bytes) when needed.
+   (offsets + a few dozen bytes) when needed. Listing directories (`ls`,
+   file names and sizes) is allowed everywhere, including `rom/`; small text
+   reports from dump tools (e.g. `CartInfo.txt`) may be read. ROM and save
+   files stay unreadable: `.claude/settings.json` denies Read on
+   `*.z64 *.v64 *.n64 *.rom *.bin *.eep *.sra *.fla *.mpk`.
 3. Short excerpts needed to explain a finding (an address, an instruction,
    a short string) are fine in notes. Bulk dumps go to `notes/dumps/`
    (git-ignored).
