@@ -296,3 +296,15 @@ Newest entries at the bottom. Format: see `.claude/commands/log.md`.
 - Hypotheses affected: none (H3 already confirmed).
 - Next step: rotate/crop the manual excerpts; mode-byte test.
 
+## 2026-12-13 — Manual excerpts rotated and cropped
+
+- Done: replaced the two scanned spreads (pp. 14–15, 16–17) in
+  `docs/references/` with upright single pages 15 and 16, using
+  `jpegtran` (libjpeg-turbo 2.1.2), which rotates and crops without
+  recompressing. Commands are in `docs/references/README.md`.
+- Result: `iss2000-brazilian-manual-p15.jpg` (1312x2080, 274 KB) and
+  `…-p16.jpg` (1344x2080, 259 KB); third-party content reduced to the
+  pages that describe the career mode.
+- Hypotheses affected: none.
+- Next step: mode-byte test at the Test Match screen.
+

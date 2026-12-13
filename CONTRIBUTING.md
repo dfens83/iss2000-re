@@ -11,7 +11,7 @@ code bytes, textures, audio, text dumps and decompressed data. The game is
 
 The only exception is a small, fixed set of reference images chosen by the
 maintainer: the front of the Brazilian box, one Main Select screenshot and
-the two manual spreads that describe the career mode. They live in
+the two manual pages that describe the career mode. They live in
 `assets/physical-media/`, `assets/gameplay/` and `docs/references/`, each
 with a README giving attribution, and are not covered by the MIT License.
 Do not add other third-party media (videos, GIFs, full manuals, more
@@ -51,7 +51,9 @@ big-endian `.z64`:
 python3 tools/rom_info.py rom/YOUR_FILE --convert rom/baserom.z64
 ```
 
-Then follow [`docs/phase1-guide.md`](docs/phase1-guide.md).
+Check what is installed with `python3 tools/check_env.py`; the full list of
+dependencies per phase is in [`docs/setup.md`](docs/setup.md). Then follow
+[`docs/phase1-guide.md`](docs/phase1-guide.md).
 
 ## Evidence standard for `notes/`
 
