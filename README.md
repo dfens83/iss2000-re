@@ -111,3 +111,8 @@ Tools and documentation are released under the MIT License (see `LICENSE`).
   by Auroxin, based on [DreamDumper64](https://github.com/khill25/Dreamdumper)
   by khill25 and the [DrmDmp64_mass](https://github.com/nopjne/drmdmp64_mass)
   firmware by nopjne.
+- NA vs EU section comparison: symbol maps from
+  [Mabec-games/ISS2000-RECOMP](https://github.com/Mabec-games/ISS2000-RECOMP)
+  (GPL-3.0), a static-recompilation port of ISS 2000. Only offsets and
+  function sizes are used; no file is copied
+  ([`notes/na-vs-eu-sections.md`](notes/na-vs-eu-sections.md)).

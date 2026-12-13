@@ -8,7 +8,7 @@ been reviewed in depth yet.
 
 | Repository | Description (from GitHub) | Last push |
 |------------|---------------------------|-----------|
-| `Mabec-games/ISS2000-RECOMP` | Native Windows & Linux widescreen port via static recompilation | 2026-12-04 |
+| [Mabec-games/ISS2000-RECOMP](https://github.com/Mabec-games/ISS2000-RECOMP) | Native Windows & Linux widescreen port via static recompilation | 2026-12-04 |
 | `djultra64/ISS2000` | Native PC recompilation; requires a user-supplied PAL ROM | 2026-10-23 |
 | `Icegod895/ISS2000Decomp` | Decompilation project | 2026-10-22 |
 | `ncusanoai-cloud/ISS2000-PC-releases` | PC beta release packages only | 2026-11-17 |
@@ -27,3 +27,6 @@ been reviewed in depth yet.
 
 - Check licenses before reusing any code or tables.
 - Search these repositories for career/"Success"-mode references.
+- Done 2026-12-13: compared the US and EU En/De `*.syms.toml` files of
+  `ISS2000-RECOMP` (license GPL-3.0; files read, not copied) with
+  `tools/compare_syms.py`; see `notes/na-vs-eu-sections.md`.
