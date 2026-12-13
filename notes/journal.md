@@ -279,3 +279,20 @@ Newest entries at the bottom. Format: see `.claude/commands/log.md`.
   for 5 and 1. The real (removed) menu path probably set it. Test: set it
   to 5 before StartGame.
 
+## 2026-12-13 — Reference media (reduced) and dumper citation
+
+- Done: reviewed PR #1 by brunorios (box/cartridge photos, full manual PDF,
+  menu screenshot, MP4 and GIF, guard and rule changes). With the owner,
+  kept a reduced set: box front, Main Select screenshot, and the manual
+  spreads for printed pages 14–15 and 16–17 (extracted losslessly from
+  the PDF's embedded JPEGs, scan pages 9 and 10; rotation/cropping
+  pending). No guard change needed (all files < 1 MiB). Cited the dumper.
+- Evidence: manual p. 15 "Career (Carreira)" and p. 16 "Modo Carreira",
+  "Partidas de Carreira" ("Play a match", "View Results"), matching the
+  observed Test Match screen. Main Select screenshot shows 8 items, no
+  Career.
+- Result: the Brazilian manual's career description matches the hidden
+  mode found in the ROM.
+- Hypotheses affected: none (H3 already confirmed).
+- Next step: rotate/crop the manual excerpts; mode-byte test.
+

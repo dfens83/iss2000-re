@@ -25,7 +25,12 @@ restores what is found and, later, a native PC port.
 
 1. **Never commit a ROM, a fragment of it, or any Konami asset** (code bytes,
    textures, audio, text dumps). `.gitignore` and `.githooks/pre-commit` guard
-   this; do not weaken them.
+   this; do not weaken them. **Only exception** (owner decision, 2026-12-13):
+   the reference images listed in `assets/physical-media/`, `assets/gameplay/`
+   and `docs/references/` (box front, one menu screenshot, the two manual
+   spreads on the career mode), each under 1 MiB and with an attribution
+   README. Do not add more third-party media (no video, GIF, full manual,
+   box back) without the owner's explicit approval.
 2. **Never load the ROM into context** with Read or `cat`/`xxd` of large
    ranges. Use the scripts in `tools/`, and print only small, targeted ranges
    (offsets + a few dozen bytes) when needed. Listing directories (`ls`,
@@ -105,6 +110,8 @@ tools/               analysis scripts (Python 3, stdlib only)
 tools/pj64/          Project64 scripts + offline test (README inside)
 docs/                guides and technical documentation
                      (summary: docs/career-mode-findings.md)
+docs/references/     manual excerpts on the career mode (third-party)
+assets/              box front photo and menu screenshot (third-party)
 notes/               journal, hypotheses, ROM identification (evidence)
 notes/dumps/         bulk outputs, git-ignored
 rom/                 owner's ROM, git-ignored (expected: rom/baserom.z64)

@@ -29,6 +29,18 @@ squad and story scenes. Starting its first match still hangs.
    (Brazilian cities for Brazil), home uniform, club flag.
 4. Squad screen, "Test Match" (own club vs "Test TM"), a story scene.
 
+## Cross-check with the Brazilian manual
+
+The manual describes Career on pages 15–16
+([`docs/references/`](references/)). What it says matches what runs:
+
+| Manual | Observed in the emulator |
+|--------|--------------------------|
+| "Primeiro, selecione um arquivo e escolha um país" (p. 15) | File Select, then Country select |
+| Calendar, HP/heart/spirit, training, rest, talk (p. 15) | Not reached yet (after the first match) |
+| Start as a rookie, 3 years, aim for the International Cup team (p. 16) | Squad screen with the created player |
+| "Play a match / View Results" (p. 16) | "Test Match" screen: Play Game / View Results |
+
 ## Open issues
 
 | # | Issue | Lead |
