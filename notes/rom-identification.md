@@ -4,7 +4,7 @@ Filled from `tools/rom_info.py` output (never paste ROM contents here).
 
 | Field | Value |
 |-------|-------|
-| Source | own cartridge dump (N64xCart-Dumper) |
+| Source | own cartridge dump with the [N64xCart Dumper](https://github.com/Auroxin/N64xCart-Dumper) (firmware `MH20260620`) |
 | Cartridge | Brazilian release, Gradiente |
 | Original format | five files from the dumper (`.z64` x2, `.v64` x2, `.n64` x1), identical after normalization |
 | Size | 16,777,216 bytes (128 Mbit) |
@@ -26,6 +26,15 @@ python3 tools/rom_info.py rom/N64xCart-Dumper/ISS2000.NISE.Z1.z64 --convert rom/
 
 Dumped 2026-12-12 (file timestamps show 2008-09-05, most likely the
 dumper's own clock, not the dump date).
+
+## Dumper
+
+[N64xCart Dumper](https://github.com/Auroxin/N64xCart-Dumper) by Auroxin: an
+RP2040 USB mass-storage cartridge dumper based on the
+[DreamDumper64](https://github.com/khill25/Dreamdumper) hardware (khill25)
+and the [DrmDmp64_mass](https://github.com/nopjne/drmdmp64_mass) firmware
+(nopjne). The cartridge appears as a USB drive exposing the ROM in five
+byte orders plus a `CartInfo.txt` report.
 
 ## Dumper cart report (`CartInfo.txt`)
 

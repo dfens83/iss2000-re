@@ -4,6 +4,10 @@ Reverse-engineering study of **International Superstar Soccer 2000** for the
 Nintendo 64 (Konami / KCEO – Major A), focused on the **Brazilian release**
 distributed by Gradiente.
 
+<p align="center">
+  <img src="assets/physical-media/iss2000-brazilian-box-front.jpg" alt="Brazilian retail box of International Superstar Soccer 2000 (Gradiente)" width="420">
+</p>
+
 ## The mystery
 
 The Brazilian manual describes a **career mode** that never appears in the
@@ -22,6 +26,25 @@ mode is still inside it**: its text, its code and its entry point are
 intact. Forcing that entry point in Project64 boots the mode through player
 creation and into its story. Only the menu entry is missing. Starting its
 first match still hangs. Summary: [`docs/career-mode-findings.md`](docs/career-mode-findings.md).
+
+What we have established:
+
+- **The cartridge is the NA ROM.** Dumped with the
+  [N64xCart Dumper](https://github.com/Auroxin/N64xCart-Dumper); byte-identical
+  to No-Intro "International Superstar Soccer 2000 (USA) (En,Es) (Rev 1)".
+- **The manual is right.** It describes Career on pages 15–16
+  ([excerpts](docs/references/)), and the mode's English script, cast and
+  texts are in the ROM.
+- **The code is there.** A 271 KB career code overlay, its loaders and entry
+  function `0x801BB640` are intact.
+- **It runs.** In Project64, calling that entry instead of the Main Select
+  scene opens the CAREER title, save files, player creation (Brazil and
+  Brazilian home towns included), squad and story scenes.
+- **Only the menu entry is gone.** The visible Main Select has no Career item:
+
+<p align="center">
+  <img src="assets/gameplay/iss2000-brazilian-main-menu.png" alt="Main Select menu of the Brazilian cartridge, without a Career entry" width="400">
+</p>
 
 ## Roadmap
 
@@ -55,14 +78,32 @@ tools/   analysis scripts (Python 3, standard library only)
          tools/pj64/: Project64 JavaScript scripts
 docs/    guides
 notes/   journal, hypotheses and evidence
+assets/  reference photo and screenshot (third-party, see Legal)
 rom/     your ROM (git-ignored)
 .claude/ Claude Code project settings and commands
 ```
 
 ## Legal
 
-*International Superstar Soccer 2000* is © Konami. This repository contains
-only original tools and notes. **No ROM, game code or assets are, or will
-be, distributed here.** You need a dump of a cartridge you own.
+*International Superstar Soccer 2000* is © Konami. **No ROM, game code or
+data extracted from the game is, or will be, distributed here.** You need a
+dump of a cartridge you own.
+
+A few reference images are included for identification and commentary: the
+front of the Brazilian box, one Main Select screenshot, and the two manual
+spreads that describe the career mode (not the whole manual). The
+maintainers own the original copy shown. These images are © Konami /
+Nintendo / Gradiente, are **not** covered by the MIT License, and will be
+removed on request of the rights holders. See the README in each of
+`assets/physical-media/`, `assets/gameplay/` and `docs/references/`.
 
 Tools and documentation are released under the MIT License (see `LICENSE`).
+
+## Credits
+
+- Reference photos, screenshot and manual scans:
+  [brunorios](https://github.com/brunorios).
+- Cartridge dump: [N64xCart Dumper](https://github.com/Auroxin/N64xCart-Dumper)
+  by Auroxin, based on [DreamDumper64](https://github.com/khill25/Dreamdumper)
+  by khill25 and the [DrmDmp64_mass](https://github.com/nopjne/drmdmp64_mass)
+  firmware by nopjne.

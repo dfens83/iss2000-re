@@ -7,7 +7,15 @@ are strict. Please read this page before your first commit.
 
 **Never commit a ROM, a fragment of one, or any Konami asset.** That covers
 code bytes, textures, audio, text dumps and decompressed data. The game is
-© Konami, and this repository contains only original tools and notes.
+© Konami, and this repository contains original tools and notes.
+
+The only exception is a small, fixed set of reference images chosen by the
+maintainer: the front of the Brazilian box, one Main Select screenshot and
+the two manual spreads that describe the career mode. They live in
+`assets/physical-media/`, `assets/gameplay/` and `docs/references/`, each
+with a README giving attribution, and are not covered by the MIT License.
+Do not add other third-party media (videos, GIFs, full manuals, more
+photos) without asking the maintainer first.
 
 Two guards enforce this:
 
