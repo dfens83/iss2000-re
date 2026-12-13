@@ -48,6 +48,7 @@ The manual describes Career on pages 15–16
 | 1 | Starting the Test Match → black screen, hang | Mode byte `0x80130854` stays 0; entry B writes 5 and the front-end tests 5/1. Next test: set it to 5 before StartGame |
 | 2 | Right-side tile corruption on career backgrounds | Setup normally done by the removed menu path may be missing |
 | 3 | Garbled glyphs in some names/messages | Possibly untranslated text or a missing font |
+| 4 | Squad teammates named `BRA-SM01`…`BRA-SM15` | **Not a load failure:** the career overlay data holds these placeholder names literally (ROM `0x573634`–`0x574494`, 23 countries × 20 entries `XXX-SMnn`, after team names `NOENTRY`, `Test TM`, `Local TM`, `Town TM`). Whether the EU build has real names there is unknown |
 
 ## NA vs EU (preliminary)
 

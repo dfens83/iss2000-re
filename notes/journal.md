@@ -323,3 +323,33 @@ Newest entries at the bottom. Format: see `.claude/commands/log.md`.
 - Hypotheses affected: none directly (H3 stays confirmed).
 - Next step: instruction-level comparison needs an owned EU dump.
 
+## 2026-12-13 — Placeholder teammate names in the career squad
+
+- Observed (owner, savestate `pj10`, squad screen before the Test
+  Match): teammates named `BRA-SM01`, `BRA-SM03`…`BRA-SM15`; slot 7 shows
+  `(Brazil)`, slot 2 garbled glyphs; the created player `AAA` (#10 FW/SK)
+  is the only real name.
+- Method: encoded `SM01` and `BRA` with the game's text table
+  (`0x1D 0x17 0x01 0x02`, `0x0C 0x1C 0x0B`) and searched the ROM; then
+  decoded the hits with `tools/text_dump.py`.
+- Evidence:
+  - `python3 tools/text_dump.py rom/baserom.z64 --at 0x573600 --len 80`
+    gives `NOENTRY`, `Test TM`, `Local TM`, `Town TM`, then
+    `ENG-SM01ENG-SM02…`.
+  - The table spans ROM `0x573634`–`0x574494`: 460 entries of 8 bytes
+    (`XXX-SMnn`, `0x45` = `-`), i.e. 23 countries × 20 players.
+  - Countries: ENG SWE NOR POR SPA FRA HOL BER DEM GER ITA CZE GRE TUR NIG
+    CAM SAF USA MEX BRA ARG JPN KOR.
+  - `BRA-SM01` is at `0x574214`. The table lies inside the career code
+    overlay (ROM `0x53AAB0`–`0x57E610`).
+  - It is followed by a list of personal names (`Ye`, `Sun.Xi`, `Ling.W`…).
+  - No ASCII `-SM` exists in the ROM.
+- Result: the names are **literal placeholder data shipped in the NA
+  career overlay**, not a name table that failed to load. The team name
+  `Test TM` seen on the Test Match card comes from the same list. This
+  is consistent with an unfinished mode left hidden in NA.
+- Open: the source of the slot 7 `(Brazil)` and slot 2 glyphs; whether
+  the EU build has real names in this table (needs an owned EU dump).
+- Hypotheses affected: none (H3 stays confirmed).
+- Next step: mode-byte test at the Test Match.
+
