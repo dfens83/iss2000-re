@@ -28,7 +28,11 @@ restores what is found and, later, a native PC port.
    this; do not weaken them.
 2. **Never load the ROM into context** with Read or `cat`/`xxd` of large
    ranges. Use the scripts in `tools/`, and print only small, targeted ranges
-   (offsets + a few dozen bytes) when needed.
+   (offsets + a few dozen bytes) when needed. Listing directories (`ls`,
+   file names and sizes) is allowed everywhere, including `rom/`; small text
+   reports from dump tools (e.g. `CartInfo.txt`) may be read. ROM and save
+   files stay unreadable: `.claude/settings.json` denies Read on
+   `*.z64 *.v64 *.n64 *.rom *.bin *.eep *.sra *.fla *.mpk`.
 3. Short excerpts needed to explain a finding (an address, an instruction,
    a short string) are fine in notes. Bulk dumps go to `notes/dumps/`
    (git-ignored).
@@ -45,7 +49,8 @@ restores what is found and, later, a native PC port.
   career mode "Success" (サクセス). (Wikipedia)
 - Success mode exists in the European N64 release, not in the North American
   one. (Wikipedia)
-- No public decompilation project for this game was found (2026-11-01).
+- Public recompilation and decompilation projects exist (found 2026-12-12;
+  `notes/existing-projects.md`). The 2026-11-01 search had found none.
 - Known GameShark addresses exist (e.g. player stats around `0x801A840C`,
   NTSC-U), useful as RAM landmarks. (almarsguides.com)
 
@@ -61,9 +66,23 @@ Tracked in `notes/hypotheses.md`. Summary:
 
 ## Current status
 
-- Phase 1, **Step 1 pending**: owner must run `/rom-check` on his ROM and
-  report the game code and SHA-1. The region letter decides between H1/H3
-  and H2/H4.
+- Phase 1, **Step 1 done** (2026-12-12): Brazilian cartridge = NA ROM
+  (`NISE`, region `E`, rev byte `0x01`, SHA-1 `47a993fe…`), byte-identical
+  to No-Intro "USA (En,Es) (Rev 1)". H1 supported,
+  H2/H4 weakened.
+- Phase 1, **Step 2 done** (2026-12-12): English career-mode text found in
+  the NA ROM (`0x00570000`–`0x005F2000`); H3 supported. Custom text table
+  decoded (`tools/text_dump.py`).
+- Phase 1, **Step 3 static part done** (2026-12-12): 271 KB career code
+  overlay + loaders + entry `0x801BB640` (scene table `0x801E5340`, slot 8)
+  found (`notes/step3-static-chain.md`). Project64 runbook: `docs/step3-pj64-runbook.md`.
+- **2026-12-12: career mode boots** on the BR/NA ROM when its entry
+  `0x801BB640` replaces the Main Select start `0x803C2FB0` (RAM redirect).
+  It runs through File Select, player creation, squad and story scenes.
+  Open issues: starting the "Test Match" hangs (black screen); right-side
+  tile corruption; some garbled strings. **Next test:** at the Test Match
+  screen set the mode byte (`mem.u8[0x80130854] = 5` in Eval), then
+  StartGame (journal 2026-12-13). Then design the Phase 2 patch.
 - Next study (planned): compare BR vs EU ROMs, locate the career-mode code
   and port it to the BR build. Plan: `docs/study-eu-port.md`.
 
@@ -83,7 +102,9 @@ README.md            public overview
 .claude/             Claude Code settings and slash commands
 .githooks/           pre-commit guard against ROM commits
 tools/               analysis scripts (Python 3, stdlib only)
+tools/pj64/          Project64 scripts + offline test (README inside)
 docs/                guides and technical documentation
+                     (summary: docs/career-mode-findings.md)
 notes/               journal, hypotheses, ROM identification (evidence)
 notes/dumps/         bulk outputs, git-ignored
 rom/                 owner's ROM, git-ignored (expected: rom/baserom.z64)

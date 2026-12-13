@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""
+text_dump.py - Decode ISS 2000 in-game text (custom character table).
+
+The game does not store menu/description text as ASCII. The table was
+found with tools/relative_search.py (2026-12-12):
+
+    0x00         space
+    0x01-0x0A    digits '0'-'9'   ("96 to 0", "0:53" decode sensibly)
+    0x0B-0x24    'A'-'Z'
+    0x25-0x3E    'a'-'z'
+    0x3F         '.'
+    0x40 0x41    '?' '!'
+    0x42         ':'
+    0x45         '-'
+    0x48 0x49    '(' ')'
+    0x4A         ','
+    0x51         apostrophe
+    0xFF 0x10    line break       (shown as '/')
+    0xFF 0x11    end of entry     (shown as ' | ')
+    anything else is shown as {hh}
+
+Usage:
+    # decode every text run of >= 12 letters into a git-ignored dump
+    python3 tools/text_dump.py rom/baserom.z64 --dump notes/dumps/text.txt
+
+    # search decoded text (case-insensitive), print offset + short line
+    python3 tools/text_dump.py rom/baserom.z64 -k career -k season
+
+    # decode one small window (offset, byte count)
+    python3 tools/text_dump.py rom/baserom.z64 --at 0x57F2E9 --len 160
+
+Options:
+    --min N   minimum letters for a run to count as text (default 12)
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+MAGIC_Z64 = bytes([0x80, 0x37, 0x12, 0x40])
+
+TABLE = {0x00: " ", 0x3F: ".", 0x40: "?", 0x41: "!", 0x42: ":", 0x45: "-",
+         0x48: "(", 0x49: ")", 0x4A: ",", 0x51: "'"}
+for i in range(10):
+    TABLE[0x01 + i] = chr(ord("0") + i)
+for i in range(26):
+    TABLE[0x0B + i] = chr(ord("A") + i)
+    TABLE[0x25 + i] = chr(ord("a") + i)
+
+
+def decode(data):
+    out, i = [], 0
+    while i < len(data):
+        b = data[i]
+        if b == 0xFF and i + 1 < len(data) and data[i + 1] in (0x10, 0x11):
+            out.append("/" if data[i + 1] == 0x10 else " | ")
+            i += 2
+            continue
+        out.append(TABLE.get(b, "{%02x}" % b))
+        i += 1
+    return "".join(out)
+
+
+def is_texty(b):
+    return b in TABLE or b in (0xFF, 0x10, 0x11)
+
+
+def runs(rom, min_letters):
+    """Yield (offset, bytes) for spans that look like table text."""
+    n, i = len(rom), 0
+    while i < n:
+        if not is_texty(rom[i]):
+            i += 1
+            continue
+        j, letters, bad = i, 0, 0
+        while j < n:
+            b = rom[j]
+            if 0x25 <= b <= 0x3E or 0x0B <= b <= 0x24:
+                letters += 1
+                bad = 0
+            elif is_texty(b):
+                pass
+            else:
+                bad += 1
+                if bad > 3:  # tolerate a few unknown control bytes
+                    break
+            j += 1
+        end = j - bad
+        if letters >= min_letters:
+            chunk = rom[i:end]
+            # require mostly lowercase: rules out random byte ranges
+            lower = sum(1 for b in chunk if 0x25 <= b <= 0x3E)
+            if lower >= letters * 0.6:
+                yield i, chunk
+        i = max(j, i + 1)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("rom")
+    ap.add_argument("--dump", metavar="FILE")
+    ap.add_argument("-k", action="append", default=[], metavar="WORD")
+    ap.add_argument("--at", metavar="OFFSET")
+    ap.add_argument("--len", type=int, default=160)
+    ap.add_argument("--min", type=int, default=12)
+    args = ap.parse_args()
+
+    rom = Path(args.rom).read_bytes()
+    if rom[:4] != MAGIC_Z64:
+        sys.exit("error: expected a z64 (big-endian) ROM")
+
+    if args.at:
+        off = int(args.at, 0)
+        print(f"0x{off:08X}  {decode(rom[off:off + min(args.len, 512)])}")
+        return
+
+    found = list(runs(rom, args.min))
+    if args.dump:
+        p = Path(args.dump)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("w", encoding="utf-8") as f:
+            for off, chunk in found:
+                f.write(f"0x{off:08X}\t{decode(chunk)}\n")
+        print(f"{len(found)} text runs written to {p}")
+
+    for k in args.k:
+        print(f"== {k}")
+        hits = 0
+        for off, chunk in found:
+            text = decode(chunk)
+            pos = text.lower().find(k.lower())
+            while pos != -1:
+                lo = max(0, pos - 50)
+                print(f"  0x{off:08X}  ...{text[lo:pos + len(k) + 50]}...")
+                hits += 1
+                pos = text.lower().find(k.lower(), pos + 1)
+        if not hits:
+            print("  (no hits)")
+
+
+if __name__ == "__main__":
+    main()

@@ -27,3 +27,255 @@ Newest entries at the bottom. Format: see `.claude/commands/log.md`.
   H2/H4 hold.
 - Next step: Step 1 (`/rom-check`). Then obtain an owned EU dump
   (`rom/eu.z64`) and write `tools/rom_diff.py`.
+
+## 2026-12-12 — Step 1: Brazilian cartridge identified as the NA build
+
+- Done: dumped the Gradiente cartridge with N64xCart-Dumper (5 output
+  files) and ran `tools/rom_info.py` on each; normalized to
+  `rom/baserom.z64`.
+- Evidence: all five files normalize to SHA-1
+  `47a993fe1316dfd9e208603370d3dddae05f1d1b`; header game code `NISE`,
+  region byte `0x3E` = `E`, revision byte `0x3F` = `0x01`,
+  CRC `0x96816CCD`/`0x0272EA8C`. Dumper cart report: CIC NTSC 6102, no
+  save chip. Details in `notes/rom-identification.md`.
+- Result: the Brazilian release is the North American ROM; no
+  Brazil-specific build.
+- Hypotheses affected: H1 supported; H2 and H4 weakened; H3 stays open and
+  becomes the main line.
+- Next step: match the SHA-1 against No-Intro (USA); Step 2 text search for
+  career-mode strings; obtain an EU dump for `docs/study-eu-port.md`.
+
+## 2026-12-12 — No-Intro match and existing public projects
+
+- Done: matched the dump's SHA-1 against public No-Intro DATs; searched
+  GitHub for ISS 2000 projects.
+- Evidence: SHA-1 `47a993fe…` = "International Superstar Soccer 2000
+  (USA) (En,Es) (Rev 1)" in `mroach/rom64` and `Abdess/retrobios` DATs.
+  Four public ISS 2000 projects exist (recomps and a decomp); see
+  `notes/existing-projects.md`.
+- Result: Brazilian cartridge is byte-identical to the retail NA Rev 1
+  ROM. The "no public decompilation" fact in `CLAUDE.md` is outdated.
+- Hypotheses affected: H1 further supported (identical bytes, so any
+  career-mode remains would be in every NA Rev 1 copy too).
+- Next step: review the existing projects for career-mode references;
+  Step 2 text search.
+
+## 2026-12-12 — Step 2: career-mode text found in the NA ROM
+
+- Done: plain-text search (negative: game text is not ASCII); wrote
+  `tools/relative_search.py`, found the game's character table
+  ('a' = `0x25`, 'A' = `0x0B`, space = `0x00`); wrote `tools/text_dump.py`
+  and decoded all text (4976 runs, `notes/dumps/text.txt`).
+- Evidence: English career ("Success") script at about
+  `0x00590000`–`0x005F2000`, e.g. "And today is the first day of my career
+  at the Top." at `0x0059EA1D`; cast list with `Dorm Mother`,
+  `Fortune Teller`, `NTManager` at `0x00571A90`–`0x0057337C`; training
+  ability texts at `0x0057E610`. Story is English only, while regular menus
+  also exist in Spanish. Full details: `notes/step2-text-search.md`.
+- Result: the career mode's text data survives in the NA (and therefore
+  Brazilian) ROM. Done without consulting external projects.
+- Hypotheses affected: H3 supported; H1 amended (data kept, access
+  removed).
+- Next step: Step 3/4 — check whether code references this text and
+  whether the mode's code and menu entry remain.
+
+## 2026-12-12 — Step 3 (static): career code overlay and entry points found
+
+- Done: wrote `tools/find_xrefs.py`, `tools/overlay_map.py`,
+  `tools/mips_peek.py`; traced code that loads the career data.
+- Evidence: boot loaders at RAM `0x80057710`–`0x800579D8` DMA the career
+  overlays; ROM `0x53AAB0`–`0x57E610` (271 KB) is MIPS code loaded to
+  `0x804B2480`. Loaders are called from front-end overlay entry functions
+  `0x801BB640` and `0x801BB728`; `0x801BB640` is slot 8 of a scene table at
+  `0x801E5340`. Byte `0x80130854` is likely the game-mode ID. Full chain:
+  `notes/step3-static-chain.md`.
+- Result: career-mode code (not only text) is present in the NA ROM with
+  intact loading path. Whether a menu still reaches it is unknown.
+- Hypotheses affected: H3 strongly supported.
+- Next step: Project64 experiments listed in `notes/step3-static-chain.md`
+  (breakpoints on `0x801BB640`/`0x801BB728`, redirect a scene-table slot).
+
+## 2026-12-12 — Step 3 (dynamic) §1: scene table confirmed in Project64
+
+- Done: installed `tools/pj64/` scripts in Project64 3.0.1 and ran
+  `career_watch.js`; `dumpTable()` at the "Please Select"
+  (Pre-season Match / Mini League) screen.
+- Evidence: RAM `0x801E5340`–`0x801E536C` reads
+  `801F65F0 803AF154 803AF1A0 803AF1F8 803AC000 803B3060 803B3760 803B2880
+  801BB640 801B77C0 801B7AE8 801B7B28`, identical to the static table in
+  `notes/step3-static-chain.md` §3; slot 8 = career entry `0x801BB640`.
+  Mode byte `0x80130854` = 0 on that screen.
+- Result: static analysis matches runtime; the front-end overlay with the
+  career entry is resident while menus run.
+- Hypotheses affected: H3 (support confirmed at runtime).
+- Next step: runbook §2 (map modes) and §3 (entry breakpoints).
+
+## 2026-12-12 — Step 3 (dynamic) §2: Pre-season Match scene path
+
+- Done: logged scene calls while choosing "Pre-season Match" on the
+  "Please Select" screen with `career_watch.js`.
+- Evidence (console): `scene manager: start=0x803BF984 table=0x801FFA40`,
+  `scene set: next=0x803BF9B0 n=6`, then
+  `scene manager: start=0x803C2FB0 table=0x801E5340`,
+  `scene set: next=0x803C2FDC n=8`, `scene set: next=0x803C3068 n=2`.
+- Result: execution hooks fire (CPU core: Interpreter; Recompiler untested). The scene manager
+  receives the scene's start function directly; `0x803C2FB0` has the same
+  shape as career entry `0x801BB640` (setup, then `0x801B6714(next, 8)`).
+  `n` is not a table slot (8 also used by unrelated scenes). Project64
+  3.0.1 write callbacks carry no value/PC; scripts adjusted (mode now read
+  at scene events) and `career_redirect.js` now swaps the start function
+  (one-shot) instead of a table slot.
+- Hypotheses affected: none.
+- Next step: runbook §4 with Pre-season Match redirected to `0x801BB640`.
+
+## 2026-12-12 — Step 3 (dynamic) §4: first redirect attempt, path mapped
+
+- Done: armed `career_redirect.js` (start `0x803C2FB0` -> `0x801BB640`)
+  and went Please Select -> Pre-season Match -> Player vs CPU -> match
+  setup screen (USA vs Canada). CPU core: Interpreter.
+- Evidence (scene manager starts, in order): `0x803BF984` (Please
+  Select), `0x803C0758` (Player Number), `0x802A53B4`, `0x802ABAA4`,
+  `0x802B9AB4`, `0x802A6860`, `0x802B980C` (match setup). Second argument
+  differs per scene (`0x801FFA40`, `0x801FFA4C`, `0x801FFA54`, ...,
+  `0x803F1180`), so it is a per-scene argument, not always a table. On the
+  setup screen `0x801B6714(0x8029DB18, 13)` runs every frame. Mode byte
+  stayed 0 throughout.
+- Result: redirect did not fire: `0x803C2FB0` with `0x801E5340` is not on
+  the Pre-season Match path. In the first logged run it followed Please
+  Select directly, so it is probably the "Go back" (B) transition to the
+  main menu. `career_watch.js` now collapses repeated lines and labels the
+  second argument `arg`.
+- Hypotheses affected: none.
+- Next step: repeat from Please Select pressing B (Go back).
+
+## 2026-12-12 — Step 3 (dynamic) §4: Main Select start found; script merge
+
+- Done: from Please Select pressed B (Go back) with redirect armed in a
+  second script (`career_redirect.js`).
+- Evidence: console shows `scene manager: start=0x803C2FB0
+  arg=0x801E5340`, `scene set: next=0x803C2FDC n=8`,
+  `scene set: next=0x803C3068 n=2`; screen shows **Main Select** with 8
+  items: Pre-season Match, World League, International Cup, Euro Cup, PK,
+  Scenario, Training, Option. The redirect script logged nothing.
+- Result: `0x803C2FB0` = Main Select scene start. Exec events at
+  `0x8000FC50` reached only `career_watch.js`; Project64 3.0.1 apparently
+  delivers an exec hook to one script per address. Redirect moved into
+  `career_watch.js` as `redirect(from, to)` (Eval box);
+  `career_redirect.js` removed.
+- Hypotheses affected: none.
+- Next step: `redirect(0x803C2FB0)` then B on Please Select.
+
+## 2026-12-12 — Step 3 (dynamic) §4: CAREER MODE BOOTS on the Brazilian ROM
+
+- Done: Please Select save state -> `career_watch.js` -> Eval
+  `redirect(0x803C2FB0)` -> pressed B (Go back). CPU core: Interpreter.
+  Project64 3.0.1. ROM: USA Rev 1 = Brazilian Gradiente cartridge.
+- Evidence (console, in order):
+  `scene manager: start=0x803C2FB0 arg=0x801E5340`,
+  `redirect: start 0x803C2FB0 -> 0x801BB640 (OK)`,
+  `>>> CAREER ENTRY A (0x801BB640) EXECUTED <<<`,
+  `>>> career code overlay loader (0x80057710) called <<<`,
+  `scene set: next=0x801BB6AC n=8`,
+  `scene manager: start=0x8057F7DC arg=0x801E5420`,
+  `scene set: next=0x8057F810 n=5`, `scene set: next=0x8057F878 n=3`.
+  Screen: title card **"CAREER — International Superstar Soccer 2000"**
+  with a player silhouette; the right third of the screen shows
+  corrupted/garbled tiles. Screenshot kept locally, not committed.
+- Result: the career mode is present and starts when its entry function
+  is called. `0x8057F7DC` lies in the overlay ROM `0x5F7410`-`0x604CD0`
+  -> RAM `0x80574D40` (loaded by the career loaders). The partial
+  graphics corruption suggests some asset/setup normally done on the
+  real path is missing (to investigate).
+- Hypotheses affected: H3 confirmed (code present and runnable); H1
+  rejected in its "mode removed" form: only the menu access was removed.
+- Next step: advance past the title card and see how far the mode runs;
+  investigate the corrupted tiles.
+
+## 2026-12-12 — Career mode: File Select screen reached
+
+- Done: advanced from the CAREER title card.
+- Evidence: `scene manager: start=0x8058324C arg=0x801E5428`,
+  `scene set: next=0x80583688 n=5`. Screen "File Select": File 1 / File 2
+  "No Data", "New Start" each, "Delete File", "B Return". Same partial
+  tile corruption on the right side. `0x8058324C` is in the overlay ROM
+  `0x604CD0`-`0x6069A0` -> RAM `0x80582760` (career loaders).
+- Result: the career front-end runs and offers save files; saves must
+  go to the Controller Pak (no save chip on the cartridge).
+- Next step: File 1 -> New Start.
+
+## 2026-12-12 — Career mode: New Start -> Country select
+
+- Done: File Select -> File 1 -> New Start.
+- Evidence: `scene set: next=0x805838F4 n=16`,
+  `scene set: next=0x8000C720 n=5`,
+  `scene manager: start=0x80574FC4 arg=0x801E5448`,
+  `scene set: next=0x80574FF0 n=6`, `scene set: next=0x8057501C n=2`.
+  Screen: "COUNTRY England", list England, Sweden, Norway, Portuguese,
+  Spain (scrolls further), "L,Z,R" page arrows, message box
+  "Country select." Same tile corruption on the right. `0x80574FC4` is
+  in the overlay ROM `0x5F7410`-`0x604CD0` -> RAM `0x80574D40`.
+- Result: player creation runs. The visible list is European, consistent
+  with the mode being carried over from the European release.
+- Next step: scroll the full list (check for Brazil), pick a country and
+  continue.
+- Update: the list is international, not only European: further down it
+  shows South Africa, United States, Mexico, **Brazil**, Argentina.
+  Brazil is selectable ("COUNTRY Brazil").
+
+## 2026-12-12 — Career mode: Face type select
+
+- Evidence: after choosing Brazil, `scene set: next=0x80574E3C n=2`;
+  screen "FACE TYPE FACE 01", ten face portraits TYPE 01-10 (L,Z,R pages),
+  message "Facetype select." Portraits render correctly; right-side tile
+  corruption persists.
+- Result: player creation continues normally within the same scene.
+
+## 2026-12-12 — Career mode: full player/club creation runs
+
+- Done: continued player creation after Face type (Brazil chosen).
+- Evidence (screens, save-state slots pj4-pj10): "NAME" input with an
+  on-screen keyboard including accented Latin letters; "HEIGHT 175 cm"
+  ("Stature input."); "POSITION" list GK GoalKeeper, DF Sweeper /
+  CentreBack / Stopper / SideBack, MF WingBack ... ("Position select.");
+  club "HOME" town list Turiassu, Sao Paulo, Sao Jorge, Rio de janeiro,
+  Belo Horizonte ("Rival-team data check."); HOME uniform SHIRT /
+  PATTERN / COLOR ("HOME Uniform pattern and colors select."); club flag
+  ("ClubFlag select."). Player 3D model renders. No new scene-manager
+  events after `0x80574E3C` (all creation runs in one scene). Right-side
+  tile corruption persists.
+- Result: the whole creation flow works; town list is country-specific
+  (Brazilian cities for Brazil).
+- Next step: finish creation and reach the story / first season.
+
+## 2026-12-13 — Career mode: squad screen, "Test Match", first story scene
+
+- Done: finished creation and advanced into the mode (Interpreter core).
+- Evidence (screens): squad formation with 11 players: `BRA-SM01` ...
+  `BRA-SM15` (placeholder-style names), the created player `AAA` (#10
+  FW/SK), a captain-like slot `(Brazil)`, and #2 with a **garbled name**;
+  "Test Match" card `BBB` (Germany flag, Player) vs `Test TM` (France
+  flag, CPU) with Play Game / View Results; match status screen
+  "2nd half. 1:00", score 0-0, menu StartGame / Controller / OwnStatus /
+  ClubInfo, line "BBB's" followed by **garbled glyphs**; a story scene
+  with a training-ground photo and the text "Tweet! Tweet!".
+  Right-side tile corruption persists on story backgrounds.
+- Evidence (console): scene starts cycle
+  `0x804108E4` (arg `0x801E5434`) -> `0x804B6C34` (`0x801E5450`) ->
+  `0x8041F970` (`0x801E5460`), then `0x804B6C68` (`0x801E5458`).
+  `0x804108E4`/`0x8041F970` are in overlay ROM `0x519050`-`0x536E60` ->
+  RAM `0x80410000`; `0x804B6C34`/`0x804B6C68` are in the career code
+  overlay (RAM `0x804B2480`). No crash.
+- Result: the mode runs past creation into its event/match loop. Open
+  issues: (1) right-side tile corruption; (2) garbled strings in some
+  names/messages, possibly untranslated or missing-font text; (3) whether
+  a match actually plays inside the mode. "Test Match" may be the
+  story's tryout game (unverified).
+- Next step: StartGame on the Test Match to check the match engine
+  inside the career; then commit and investigate issues (1)-(2).
+- Update: after the Test Match screen the game goes to a **black screen
+  and stops responding** (owner report). Issue (4): match start hangs.
+  Lead: the mode byte `0x80130854` stayed 0 throughout, while career
+  entry B (`0x801BB728`) writes 5 and the front-end (`0x803C2FDC`) tests
+  for 5 and 1. The real (removed) menu path probably set it. Test: set it
+  to 5 before StartGame.
+
