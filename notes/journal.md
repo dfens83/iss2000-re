@@ -353,3 +353,41 @@ Newest entries at the bottom. Format: see `.claude/commands/log.md`.
 - Hypotheses affected: none (H3 stays confirmed).
 - Next step: mode-byte test at the Test Match.
 
+
+## 2026-12-25 — Career mode: mode-byte test passes; developer test mode found
+
+Source: manual test by the owner in Project64 3.0.1 (core not recorded),
+reported in conversation. No screenshots are committed.
+
+- Done: mode-byte test from the 2026-12-13 entry.
+- Method: loaded save state `pj10` (squad screen before the Test Match);
+  in the Scripts **Eval** box ran `mem.u8[0x80130854] = 5` (an assignment
+  prints nothing; read back with `console.log(mem.u8[0x80130854])`);
+  then Test Match → Play Game → StartGame.
+- Result (issue 1 resolved): the match starts without the black screen,
+  responds to input and plays to the end. Story scenes follow (player's
+  room, talk with the coach) and the game returns to the **career hub**
+  (training-ground photo, panel of eight action icons). Placeholder squad
+  names `BRA-SMnn` appear as expected. Right-side tile corruption persists.
+- Observed: the last hub icon is described as **"Test mode for
+  Developer."**. It opens a numbered list of named values:
+  - 12–14 `w girl2`, `w girl3`, `w girl4`, all `fg:0` (event-flag-like);
+  - 24 `w soul` 122, 25 `w tired` 130, 26 `w tired d` 14
+    (player-attribute-like; the manual p. 15 lists HP, heart and spirit);
+  - entries from about 90 on are empty (91–93 shown blank);
+  - a portrait/name selector is independent of the list (shows the
+    created player `AAA`, or another face with name `????`);
+  - after leaving and reopening, the list resumes at the last position;
+    the owner did not find how to return to entries 0–11;
+  - a submenu shows three lines of **Japanese text**: kana such as す,
+    い, た render, kanji are garbled. Reading "話す (A) / (M)" (talk) is
+    an assumption.
+- Interpretation (assumptions): the list is a developer viewer of the
+  career variables; the garbled glyphs in this submenu are untranslated
+  Japanese strings, not a corrupted font (refines issue 3).
+- Note: save state slot `pj10` was overwritten during this session and no
+  longer holds the squad screen.
+- Hypotheses affected: none (H3 stays confirmed). The removed menu path
+  most likely set the mode byte to 5 (consistent with entry B).
+- Next step: Phase 2 plan, `docs/phase2-plan.md` (mode ID map, Main
+  Select structure, entry B run test, text inventory).

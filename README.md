@@ -19,13 +19,14 @@ game's menus.
 - Is the Brazilian cartridge the NA build with a manual translated from the
   European one? Or is the mode still in the ROM, hidden or disabled?
 
-## Status (2026-12-13)
+## Status (2026-12-25)
 
 The Brazilian cartridge is the North American Rev 1 ROM, and **the career
 mode is still inside it**: its text, its code and its entry point are
 intact. Forcing that entry point in Project64 boots the mode through player
-creation and into its story. Only the menu entry is missing. Starting its
-first match still hangs. Summary: [`docs/career-mode-findings.md`](docs/career-mode-findings.md).
+creation and into its story. Only the menu entry is missing. With the
+game-mode byte set by hand, its first match plays and the story continues
+(2026-12-25). Summary: [`docs/career-mode-findings.md`](docs/career-mode-findings.md).
 
 What we have established:
 
@@ -51,7 +52,7 @@ What we have established:
 | Phase | Goal | Status |
 |-------|------|--------|
 | 1 | Find the career mode | found; boots via emulator redirect |
-| 2 | ROM hack restoring findings (BPS patch) | — |
+| 2 | ROM hack restoring findings (BPS patch) | planned: [`docs/phase2-plan.md`](docs/phase2-plan.md) |
 | 3 | Native port (likely via N64Recomp) | — |
 
 ## Quick start (Linux / WSL)

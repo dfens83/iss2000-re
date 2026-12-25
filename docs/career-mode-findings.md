@@ -8,7 +8,8 @@ holds its evidence and reproduction steps.
 The career ("Success") mode described in the Brazilian manual **is in the
 cartridge**. Only its menu entry is missing. When its entry function is
 called, it boots and runs through save-file selection, player creation,
-squad and story scenes. Starting its first match still hangs.
+squad and story scenes. With the mode byte set to 5, its first match
+plays to the end and the story continues to the career hub (2026-12-25).
 
 ## How we got here
 
@@ -45,10 +46,12 @@ The manual describes Career on pages 15–16
 
 | # | Issue | Lead |
 |---|-------|------|
-| 1 | Starting the Test Match → black screen, hang | Mode byte `0x80130854` stays 0; entry B writes 5 and the front-end tests 5/1. Next test: set it to 5 before StartGame |
+| 1 | ~~Starting the Test Match → black screen, hang~~ **Resolved 2026-12-25** | Setting the mode byte `0x80130854` to 5 before StartGame lets the match play to the end; the story continues to the career hub (journal 2026-12-25) |
 | 2 | Right-side tile corruption on career backgrounds | Setup normally done by the removed menu path may be missing |
-| 3 | Garbled glyphs in some names/messages | Possibly untranslated text or a missing font |
+| 3 | Garbled glyphs in some names/messages | At least the developer test mode's submenu is untranslated Japanese: kana render, kanji are missing from the NA font (journal 2026-12-25). Other cases not yet classified |
 | 4 | Squad teammates named `BRA-SM01`…`BRA-SM15` | **Not a load failure:** the career overlay data holds these placeholder names literally (ROM `0x573634`–`0x574494`, 23 countries × 20 entries `XXX-SMnn`, after team names `NOENTRY`, `Test TM`, `Local TM`, `Town TM`). Whether the EU build has real names there is unknown |
+
+| 5 | Career hub item "Test mode for Developer." | Variable viewer (~90 named values, event flags and player attributes) with a Japanese submenu; see journal 2026-12-25 and `docs/phase2-plan.md` §D |
 
 ## NA vs EU (preliminary)
 
@@ -86,10 +89,6 @@ Details: `notes/hypotheses.md`.
 
 ## Next
 
-1. Run the mode-byte test (issue 1). If it hangs: pause, record the PC in
-   Debugger → Commands and the last console lines.
-2. Investigate issues 2 and 3.
-3. Compare the NA career overlays with the three EU candidate sections
-   at instruction level (needs an owned EU dump).
-4. Phase 2: turn the RAM redirect into a permanent ROM patch (BPS), e.g. a
-   restored Main Select entry.
+Phase 2 plan: [`phase2-plan.md`](phase2-plan.md) — an official Main
+Select item, graphics and text fixes (Japanese strings translated into
+English), BPS packaging and a test matrix.

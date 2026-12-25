@@ -1,0 +1,215 @@
+# Phase 2 plan — restore the career mode as an official Main Select entry
+
+Status: **draft for discussion** (2026-12-25). Nothing in this plan has been
+implemented yet. Every step is marked as **known** (backed by evidence in
+`notes/`), **assumption** (a reasonable guess that still needs a test) or
+**to investigate** (open question).
+
+## Goal
+
+Ship a BPS patch for the Brazilian / NA Rev 1 ROM (SHA-1 `47a993fe…`) in
+which the career mode:
+
+1. is selected from the **Main Select** menu like any other mode, with its
+   own item and label, no emulator script needed;
+2. starts and plays its matches without hangs (sets the mode byte itself);
+3. shows **no graphic corruption** in its menus and backgrounds;
+4. shows **readable text everywhere**: the Japanese strings left in the NA
+   build are translated into English;
+5. leaves the eight existing modes working exactly as before.
+
+A side goal is a **completeness report**: once every screen and string is
+readable, document how finished the mode was when it was hidden (what
+works, what is placeholder, what is missing).
+
+## Starting point (what is known)
+
+| Item | Status | Evidence |
+|------|--------|----------|
+| Career code/text/data are in the ROM, uncompressed, loaded by working loaders | known | `notes/step3-static-chain.md` |
+| Entry A `0x801BB640` boots the mode when it replaces the Main Select start `0x803C2FB0` | known | journal 2026-12-12 |
+| Entry B `0x801BB728` writes `5` to the mode byte, loads 4 of the overlays, starts scene `0x801BB788` (n=5) | known statically; **never run** | `notes/step3-static-chain.md` §2 |
+| With the mode byte `0x80130854` = 5 set before the Test Match, the match plays to the end and the story continues to the career hub | known (owner test) | journal 2026-12-25 |
+| Career hub has a "Test mode for Developer." item (variable viewer, Japanese submenu) | known (owner test) | journal 2026-12-25 |
+| Right-side tile corruption on career backgrounds | open | journal 2026-12-12/13 |
+| Some strings are Japanese text that the NA font cannot draw (kanji garbled, kana visible) | known for the dev submenu; unknown elsewhere | journal 2026-12-25 |
+| Teammates named `XXX-SMnn` are literal placeholder data | known | journal 2026-12-13 |
+| Career code overlays load at RAM `0x804B2480`+, inside the Expansion Pak range (`0x80400000`+) | known | `notes/step3-static-chain.md` §1 |
+
+## Workstreams
+
+### A. Menu entry (Main Select)
+
+**A0. Prerequisites (to investigate)**
+
+1. **Mode ID map.** Run `docs/step3-pj64-runbook.md` §2: record the mode
+   byte value and scene start for each of the eight visible modes. We must
+   confirm that `5` is not already used by a visible mode, and learn how the
+   menu sets the byte for the others.
+2. **Main Select structure.** Find, in the Main Select overlay (ROM
+   `0x32F090` → RAM `0x803AC000`; start `0x803C2FB0`), the data that drives
+   the menu: item count, cursor wrap limits, item → scene/mode mapping,
+   item labels (text or textures?) and their screen positions.
+   Method: breakpoints on reads of the cursor index while moving the
+   cursor; `tools/find_xrefs.py` on the overlay range; `tools/mips_peek.py`
+   on the handler.
+3. **The halfword list at `0x801E5370`** (`1 2 3 4 5 6 7 8 9 10 12 -1`,
+   11 missing) — assumption: it may be a mode list from which the career
+   entry was removed. Test: find its readers.
+4. **Entry B run test.** `redirect(0x803C2FB0, 0x801BB728)` in Project64.
+   Entry B loads fewer overlays and starts a different scene; it may be the
+   real menu path (assumption) or a different sub-entry (e.g. "continue").
+
+**A1. Minimal patch (v0.1, testable early).** Choose the smallest change
+that makes the mode reachable without scripts, for example:
+
+- a small code hook (trampoline) on the Main Select confirm handler that
+  writes `5` to `0x80130854` and starts entry A when a reserved button
+  combination is held; or
+- entry B directly, if A0.4 shows it is the complete path.
+
+This version is only a test vehicle: it proves the patch pipeline (E) and
+gives the owner a ROM to play without the debugger.
+
+**A2. Official item (v1.0).** Add a ninth item, **"CAREER"**, to Main
+Select: extend the item table and cursor limits, add the label (reuse the
+text table or a texture, depending on A0.2), and map it to the career
+entry with mode byte `5`. If a ninth item does not fit the layout,
+alternatives in order of preference: a two-column/scroll tweak; a
+submenu under an existing item. Replacing an existing mode is **not** an
+option for the release.
+
+**A3. Expansion Pak (to investigate).** The career overlays use the
+Expansion Pak RAM range. Assumption: the mode needs the pak. If so, the
+item must be hidden or greyed out without it, as the game does for other
+pak-only features (if it does — to check).
+
+### B. Graphics corruption
+
+Symptom: blocks of wrong tiles on the right side of career backgrounds
+and menus.
+
+Candidate causes (all **assumptions**), cheapest test first:
+
+| # | Hypothesis | Test |
+|---|------------|------|
+| G1 | Emulator artefact (graphics plugin or interpreter core) | Same save state in another graphics plugin, in ares (accuracy core), and on real hardware via flash cart if available |
+| G2 | A setup step done by the removed menu path is skipped (texture/TMEM or tile descriptor init, background loader) | Compare the call trace of entry A vs entry B; diff the RDP display list of a background with a correct one from another mode |
+| G3 | RAM overlap: a career overlay or its BSS overwrites a texture/heap buffer | Watchpoints on the corrupted texture's RAM; compare overlay ranges with the heap map |
+| G4 | Hi-res / framebuffer width mismatch (right side only suggests a stride issue) | Check the VI and color image width used in career scenes vs other modes |
+
+Exit: the fix is a data or code patch included in the BPS, with before /
+after evidence in the journal.
+
+### C. Text: garbled glyphs and Japanese strings
+
+**C1. Inventory (to investigate).** Build a full list of the strings the
+career mode can show, with ROM offset, scene and class:
+
+- English (OK);
+- Japanese (encoded for the JP font: kana visible, kanji garbled);
+- placeholder (`XXX-SMnn`, `Test TM`, `????`…);
+- unknown / broken pointer.
+
+Method: extend `tools/text_dump.py` to flag byte ranges outside the
+decoded Latin table; find the font glyph table and its code ranges;
+trace the dev submenu draw to see which codes it sends. The full dump
+stays in `notes/dumps/` (git-ignored); only counts and short excerpts go
+into `notes/`.
+
+**C2. Decode the Japanese text.** The NA font lacks the kanji, so the
+codes must be mapped by other means. Options:
+
+- glyph codes → characters from the Japanese release (*Perfect Striker 2*)
+  font, which needs an **owned JP dump** (not committed);
+- kana by reading the glyphs that do render; kanji by context and code
+  ordering (weak);
+- the EU build, if its career text differs (needs an owned EU dump).
+
+**C3. Translate into English.** Write new English text for each Japanese
+string in the existing Latin encoding. Where the English is longer than
+the slot, move the string to free ROM space and repoint it (needs the
+pointer tables found in C1). Translation source in the repo holds only
+**string IDs, offsets and our own English text**, never the original
+Japanese bytes (repository hard rule 1). *Owner decision needed:* whether
+the original Japanese wording may be quoted at all in notes (short
+excerpts only, as for other findings).
+
+**C4. Placeholder data (optional).** `XXX-SMnn` names and `Test TM` are
+data the developers left. Options: keep them (historical accuracy) or
+generate plausible names in a separate optional patch. Default: keep.
+
+### D. Developer test mode
+
+Known: a hub item "Test mode for Developer." opens a variable viewer
+(~90 named variables such as `w soul`, `w tired`, event flags `w girl2`…;
+face/name selector; Japanese submenu).
+
+Plan:
+
+1. Map the variable list (index → name → meaning → RAM address) and the
+   controls of the viewer. Useful to test story events without playing
+   months of calendar, and to measure completeness.
+2. Translate its submenu (part of C).
+3. Release choice (**owner decision**): build two patch variants,
+   `release` (item hidden) and `dev` (item kept). Default proposal: keep it
+   only in `dev`.
+
+### E. Patch packaging
+
+1. `tools/build_patch.py` (stdlib only): read `rom/baserom.z64`, check its
+   SHA-1, apply the edits listed in a patch definition file (address,
+   new bytes, comment), **recompute the N64 header checksum** (CIC 6102),
+   write `build/iss2000-career.z64` (git-ignored) and a BPS file.
+2. BPS encoder/decoder in stdlib Python (or document Flips as an external
+   tool), with a round-trip test.
+3. Patch definition files are original work: addresses and new bytes we
+   write (hooks, our English text). They hold no copied ROM bytes.
+   Assumption to confirm with the owner: distributing the BPS (in
+   Releases, not in the tree) is acceptable under the repository rules.
+4. Versioning: `v0.1` (A1), then one minor version per workstream, `v1.0`
+   when all goals are met.
+
+### F. Testing
+
+Each patch version is tested on:
+
+| Target | Why |
+|--------|-----|
+| Project64 3.x, Interpreter core | reference used so far |
+| Project64 3.x, recompiler core | what most players use |
+| ares (accuracy) | closer to hardware; also tests G1 |
+| Real N64 + Expansion Pak via flash cart | final proof (only if the owner has the hardware) |
+
+Checklist per version:
+
+1. The eight existing modes start and play (regression).
+2. Career: File Select → creation → squad → Test Match (played to the
+   end) → story → hub → each hub action → next calendar step.
+3. Save and reload a career on the Controller Pak.
+4. No corrupted tiles on the screens listed in B; no garbled strings on
+   the screens listed in C1.
+5. Dev mode reachable only in the `dev` variant.
+
+Working rule for manual tests: keep a named save state per checkpoint
+(Project64 "Save State As" to a file), never overwrite the reference
+states, change one thing at a time.
+
+## Milestones
+
+| # | Deliverable | Depends on |
+|---|-------------|------------|
+| M0 | Mode ID map, Main Select structure, entry B result, text inventory | — |
+| M1 | `v0.1` BPS: career reachable without scripts, mode byte set | A0, E |
+| M2 | Graphics fixed | B |
+| M3 | Japanese text decoded and translated; completeness report draft | C, D1 |
+| M4 | `v1.0`: official "CAREER" item, release + dev variants, full test pass | A2, A3, D3, F |
+
+## Open decisions for the owner
+
+1. Distribute the BPS (GitHub Releases) or keep it private.
+2. Dev mode in the release build or only in the `dev` variant.
+3. Keep or replace the placeholder names.
+4. Whether owned JP / EU dumps are available for C2.
+5. Whether real hardware (N64 + Expansion Pak + flash cart) is available
+   for F.
