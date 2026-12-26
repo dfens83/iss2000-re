@@ -1302,4 +1302,6 @@ three readings in "Ball palettes follow the menu order".
 - Every command in the docstrings of `tools/*.py` was run in a fresh clone from GitHub with
   the ROM in `rom/` (except `compare_syms.py`, which needs outside symbol files): all work, and
   0.3.2 builds to the same SHA-1. `career_text.py` and `career_background.py` depended on the
-  current folder: corrected. The scripts in `tools/pj64/` were not run (they need Windows).
+  current folder: corrected. The offline test of
+  `tools/pj64/career_watch.js` passes there too, with Node.js of Linux (26.15) and of Windows;
+  the script itself was not run again in the emulator.
