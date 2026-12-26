@@ -50,7 +50,6 @@ The manual describes Career on pages 15–16
 | 2 | Right-side tile corruption on career backgrounds | Setup normally done by the removed menu path may be missing |
 | 3 | Garbled glyphs in some names/messages | At least the developer test mode's submenu is untranslated Japanese: kana render, kanji are missing from the NA font (journal 2026-12-25). Other cases not yet classified |
 | 4 | Squad teammates named `BRA-SM01`…`BRA-SM15` | **Not a load failure:** the career overlay data holds these placeholder names literally (ROM `0x573634`–`0x574494`, 23 countries × 20 entries `XXX-SMnn`, after team names `NOENTRY`, `Test TM`, `Local TM`, `Town TM`). Whether the EU build has real names there is unknown |
-
 | 5 | Career hub item "Test mode for Developer." | Variable viewer (~90 named values, event flags and player attributes) with a Japanese submenu; see journal 2026-12-25 and `docs/phase2-plan.md` §D |
 
 ## NA vs EU (preliminary)

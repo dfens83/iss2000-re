@@ -84,8 +84,7 @@ Tracked in `notes/hypotheses.md`. Summary:
 - **2026-12-12: career mode boots** on the BR/NA ROM when its entry
   `0x801BB640` replaces the Main Select start `0x803C2FB0` (RAM redirect).
   It runs through File Select, player creation, squad and story scenes.
-  Open issues: starting the "Test Match" hangs (black screen); right-side
-  tile corruption; some garbled strings.
+  Open issues: right-side tile corruption; some garbled strings.
 - **2026-12-25: Test Match hang resolved** (owner test): with the mode byte
   `0x80130854` = 5 the match plays and the story reaches the career hub,
   which has a "Test mode for Developer." item (journal 2026-12-25).

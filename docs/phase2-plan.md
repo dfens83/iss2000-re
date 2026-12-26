@@ -28,7 +28,7 @@ works, what is placeholder, what is missing).
 |------|--------|----------|
 | Career code/text/data are in the ROM, uncompressed, loaded by working loaders | known | `notes/step3-static-chain.md` |
 | Entry A `0x801BB640` boots the mode when it replaces the Main Select start `0x803C2FB0` | known | journal 2026-12-12 |
-| Entry B `0x801BB728` writes `5` to the mode byte, loads 4 of the overlays, starts scene `0x801BB788` (n=5) | known statically; **never run** | `notes/step3-static-chain.md` §2 |
+| Entry B `0x801BB728` writes `5` to the mode byte, loads 4 of the overlays, starts scene `0x801BB788` (n=5). Run from Main Select it skips player creation and ends in the "gave up" bad ending | known (owner test) | `notes/step3-static-chain.md` §2; journal 2026-12-25 (entry B) |
 | With the mode byte `0x80130854` = 5 set before the Test Match, the match plays to the end and the story continues to the career hub | known (owner test) | journal 2026-12-25 |
 | Career hub has a "Test mode for Developer." item (variable viewer, Japanese submenu) | known (owner test) | journal 2026-12-25 |
 | Right-side tile corruption on career backgrounds | open | journal 2026-12-12/13 |
@@ -56,9 +56,11 @@ works, what is placeholder, what is missing).
 3. **The halfword list at `0x801E5370`** (`1 2 3 4 5 6 7 8 9 10 12 -1`,
    11 missing) — assumption: it may be a mode list from which the career
    entry was removed. Test: find its readers.
-4. **Entry B run test.** `redirect(0x803C2FB0, 0x801BB728)` in Project64.
-   Entry B loads fewer overlays and starts a different scene; it may be the
-   real menu path (assumption) or a different sub-entry (e.g. "continue").
+4. **Entry B run test — done 2026-12-25.** `redirect(0x803C2FB0, 0x801BB728)`
+   shows "Bad ending / episode 8". Entry B does not create a career: it
+   reads the career state at `0x8012BEFA`, so it looks like a re-entry path
+   (e.g. after a match; assumption). With an empty career (soul 0) the game
+   picks ending code 3. Entry A stays the one to use for the menu item.
 
 **A1. Minimal patch (v0.1, testable early).** Choose the smallest change
 that makes the mode reachable without scripts, for example:
@@ -66,7 +68,7 @@ that makes the mode reachable without scripts, for example:
 - a small code hook (trampoline) on the Main Select confirm handler that
   writes `5` to `0x80130854` and starts entry A when a reserved button
   combination is held; or
-- entry B directly, if A0.4 shows it is the complete path.
+- ~~entry B directly~~ — ruled out by A0.4: it needs an existing career.
 
 This version is only a test vehicle: it proves the patch pipeline (E) and
 gives the owner a ROM to play without the debugger.
@@ -199,7 +201,7 @@ states, change one thing at a time.
 
 | # | Deliverable | Depends on |
 |---|-------------|------------|
-| M0 | Mode ID map, Main Select structure, entry B result, text inventory | — |
+| M0 | Mode ID map, Main Select structure, entry B result (done), text inventory | — |
 | M1 | `v0.1` BPS: career reachable without scripts, mode byte set | A0, E |
 | M2 | Graphics fixed | B |
 | M3 | Japanese text decoded and translated; completeness report draft | C, D1 |

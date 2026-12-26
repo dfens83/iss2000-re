@@ -391,3 +391,38 @@ reported in conversation. No screenshots are committed.
   most likely set the mode byte to 5 (consistent with entry B).
 - Next step: Phase 2 plan, `docs/phase2-plan.md` (mode ID map, Main
   Select structure, entry B run test, text inventory).
+
+## 2026-12-25 — Entry B reaches the "gave up" bad ending (empty career)
+
+Source: owner test in Project64 3.0.1 plus static analysis of the career
+overlay ROM `0x519050` -> RAM `0x80410000` (`tools/mips_peek.py`, delta
+`7FEF6FB0`). The screenshot is not committed.
+
+- Method: `redirect(0x803C2FB0, 0x801BB728)`, then with the "Bad ending /
+  episode 8" screen reached, in Eval:
+  `console.log(mem.u16[0x8012BB92], mem.u16[0x8012B8E6], mem.u16[0x8012BB3A], mem.u16[0x8012BEFA])`
+- Result: `3 0 0 1` = ending code 3, soul 0, date 0, career state 1. The
+  script also logged `scene set: next=0x80410A00 n=6 mode=5`.
+- Ending selector: `0x804147B8` (ROM `0x51D808`); its result is stored at
+  `0x8012BB92` by `0x804132B8` (ROM `0x51C308`):
+
+  | Code | Condition | Script (index in table `0x804219E0`) |
+  |------|-----------|--------|
+  | 0 | none of the others | career continues |
+  | 1 | date 3124, squad check `0x80414850` = 0, halfword `0x8012BA5E` >= 200, `0x8012BA98` > 0 | `0x17`, makes the National Team |
+  | 2 | date 3124, any of those fails | `0x18`, not selected |
+  | 3 | other dates, soul (`0x8012B8E6`) = 0 | `0x19`, "I'm going to give it up" |
+  | 5 | other dates, soul not 0, bit `0x10` of `0x8012BAD4` set | `0x1A`, resignation |
+
+  Date 3124 reads as year 3, month 12, week 4 (assumption). An injury
+  ending uses a separate path (`0x80413B94`).
+- Path with an empty career: state 1 -> `0x80411DFC` -> `0x80412850` ->
+  `0x804132B8` (static reading; the state value 1 was observed).
+- Reproduce: `python3 tools/mips_peek.py rom/baserom.z64 51D808 51D8A0 7FEF6FB0`
+- Conclusion: the screen is a genuine career ending, reached early because
+  entry B starts without a created career. Entry B is not a menu entry.
+- Open: the title "Bad ending / episode 8" was not found as text in the
+  encodings tried; it may be an image (assumption). The kanji under it look
+  like 怠惰 ("laziness"), partly cut off.
+- Hypotheses affected: none (H3 stays confirmed).
+- Next step: mode ID map and Main Select structure (plan A0.1, A0.2).
