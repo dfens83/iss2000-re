@@ -1,0 +1,9 @@
+{
+  "name": "iss2000-career",
+  "version": "0.3.2",
+  "parts": [
+    "career-menu.json",
+    "career-graphics.json",
+    "career-text.json"
+  ]
+}

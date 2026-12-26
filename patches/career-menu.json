@@ -1,0 +1,10 @@
+{
+  "name": "career-menu",
+  "description": "Main Select: the Career item is back, second of nine lines as in the European version.",
+  "edits": [
+    {
+      "make": "menu_career:edits",
+      "comment": "Label, glow, motion blur and caption are the ones left in the ROM. Tables of eight items become nine; origin of each value: tools/menu_career.py"
+    }
+  ]
+}

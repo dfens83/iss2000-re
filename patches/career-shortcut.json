@@ -1,0 +1,18 @@
+{
+  "name": "career-shortcut",
+  "description": "Main Select: D-pad left opens the career mode (scene 8, mode byte 5).",
+  "edits": [
+    {
+      "rom": "0x3463B8",
+      "ram": "0x803C3328",
+      "words": ["24020005", "3C018013", "A0220854", "080030C2", "24040008"],
+      "comment": "New handler over three empty button stubs: li v0,5 / lui at,0x8013 / sb v0,0x854(at) / j 0x8000C308 (leave menu) / li a0,8 (career scene slot)"
+    },
+    {
+      "rom": "0x37532C",
+      "ram": "0x803F229C",
+      "words": ["803C3D3C", "803C3D3C"],
+      "comment": "Button table, D-pad right and 'other': point to another empty stub. The D-pad left slot (0x375328) already points to 0x803C3328"
+    }
+  ]
+}
