@@ -1,0 +1,100 @@
+{
+  "name": "career-graphics",
+  "description": "Career sheet 0x110 is 0x9200 bytes shorter than its crop table expects. Point the table at the data that exists, and load a right side for the background and the Career letters, drawn by tools/career_background.py and tools/career_shapes.py.",
+  "edits": [
+    {
+      "rom": "0x54FDD8",
+      "ram": "0x804C77A8",
+      "rebase": {
+        "stride": 12,
+        "count": 1248,
+        "min": "0x80447640",
+        "max": "0x80452C00",
+        "add": "-0x9200",
+        "expect": 123
+      },
+      "comment": "Crops after the photo: move back by the missing 0x9200 bytes"
+    },
+    {
+      "rom": "0x54FDD8",
+      "ram": "0x804C77A8",
+      "rebase": {
+        "stride": 12,
+        "count": 1248,
+        "min": "0x8043E440",
+        "max": "0x80447040",
+        "add": "0xB5C0",
+        "expect": 19
+      },
+      "comment": "19 background tiles: read them from 0x80449A00, after the sheet"
+    },
+    {
+      "rom": "0x54FDD8",
+      "ram": "0x804C77A8",
+      "rebase": {
+        "stride": 12,
+        "count": 1248,
+        "min": "0x80447040",
+        "max": "0x80447640",
+        "set": "0x80452600",
+        "expect": 5
+      },
+      "comment": "Career letters (one 96x32 crop, four empty entries): read them after the background tiles"
+    },
+    {
+      "rom": "0xFE0000",
+      "draw": "career_background",
+      "comment": "The 19 tiles, in free ROM space"
+    },
+    {
+      "rom": "0xFE8C00",
+      "draw": "career_shapes:letters",
+      "comment": "The Career letters, after the tiles"
+    },
+    {
+      "rom": "0x99F5C",
+      "ram": "0x8009935C",
+      "words": [
+        "0x00FE0000",
+        "0x00FE9200"
+      ],
+      "comment": "Resource 0x4C (unused slot): ROM start and end, not compressed"
+    },
+    {
+      "rom": "0x98824",
+      "ram": "0x80097C24",
+      "words": [
+        "0x07009200"
+      ],
+      "comment": "Resource 0x4C: size"
+    },
+    {
+      "rom": "0x99EF4",
+      "ram": "0x800992F4",
+      "words": [
+        "0x00000110",
+        "0x80431D80",
+        "0x4000004C",
+        "0x80449A00"
+      ],
+      "comment": "Load list in the unused slots 0x3F and 0x40: sheet 0x110, then resource 0x4C (last)"
+    },
+    {
+      "rom": "0x51906C",
+      "ram": "0x8041001C",
+      "words": [
+        "0x3C04800A",
+        "0x248492F4"
+      ],
+      "comment": "Career start: use that list instead of 0x80421390"
+    },
+    {
+      "make": "career_layouts:layouts",
+      "comment": "Two layouts cut so that the video plugin draws them in place"
+    },
+    {
+      "make": "sprite_draw:code",
+      "comment": "Sprite drawing routine of the whole game: texture starts, and steps in copy mode, that a video plugin draws in place"
+    }
+  ]
+}

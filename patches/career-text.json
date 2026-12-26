@@ -1,0 +1,10 @@
+{
+  "name": "career-text",
+  "description": "English text for the career mode (see career-text-en.json).",
+  "edits": [
+    {
+      "text": "career-text-en.json",
+      "comment": "Career text in English; script bodies packed again, pointers updated"
+    }
+  ]
+}

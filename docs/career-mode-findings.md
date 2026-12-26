@@ -1,6 +1,6 @@
 # Career mode in the Brazilian ISS 2000 — findings (2026-12-12/13)
 
-One-page summary of Phase 1 so far. Every claim links to the note that
+One-page summary of Phase 1 (done). Updated 2026-12-26. Every claim links to the note that
 holds its evidence and reproduction steps.
 
 ## Answer so far
@@ -8,7 +8,8 @@ holds its evidence and reproduction steps.
 The career ("Success") mode described in the Brazilian manual **is in the
 cartridge**. Only its menu entry is missing. When its entry function is
 called, it boots and runs through save-file selection, player creation,
-squad and story scenes. Starting its first match still hangs.
+squad and story scenes. With the mode byte set to 5, its first match
+plays to the end and the story continues to the career hub (2026-12-25).
 
 ## How we got here
 
@@ -28,6 +29,16 @@ squad and story scenes. Starting its first match still hangs.
    type, name (keyboard with accented letters), height, position, home town
    (Brazilian cities for Brazil), home uniform, club flag.
 4. Squad screen, "Test Match" (own club vs "Test TM"), a story scene.
+5. After the match: the career hub and dated story scenes with the panel of
+   abilities, HEART and HP (seen: 1st Year, September, 1st Week).
+
+## The menu item
+
+Main Select still holds a "Career" label with its glow and caption, in the style of the
+other items. It was the fourth item; its place was set outside the screen and "Euro Cup" was
+put on its line (2026-12-26; `tools/menu_items.py`, journal). The Japanese menu has Success in
+that same fourth place; the European one has Career second, with a green ball, and the patch
+follows it since 0.3.2.
 
 ## Cross-check with the Brazilian manual
 
@@ -37,7 +48,7 @@ The manual describes Career on pages 15–16
 | Manual | Observed in the emulator |
 |--------|--------------------------|
 | "Primeiro, selecione um arquivo e escolha um país" (p. 15) | File Select, then Country select |
-| Calendar, HP/heart/spirit, training, rest, talk (p. 15) | Not reached yet (after the first match) |
+| Calendar, HP/heart/spirit, training, rest, talk (p. 15) | Panel with date, HP, heart and abilities seen; hub reached. Training, rest and talk not checked one by one |
 | Start as a rookie, 3 years, aim for the International Cup team (p. 16) | Squad screen with the created player |
 | "Play a match / View Results" (p. 16) | "Test Match" screen: Play Game / View Results |
 
@@ -45,10 +56,11 @@ The manual describes Career on pages 15–16
 
 | # | Issue | Lead |
 |---|-------|------|
-| 1 | Starting the Test Match → black screen, hang | Mode byte `0x80130854` stays 0; entry B writes 5 and the front-end tests 5/1. Next test: set it to 5 before StartGame |
-| 2 | Right-side tile corruption on career backgrounds | Setup normally done by the removed menu path may be missing |
-| 3 | Garbled glyphs in some names/messages | Possibly untranslated text or a missing font |
+| 1 | ~~Starting the Test Match → black screen, hang~~ **Resolved 2026-12-25** | Setting the mode byte `0x80130854` to 5 before StartGame lets the match play to the end; the story continues to the career hub (journal 2026-12-25) |
+| 2 | Right-side tile corruption on career backgrounds | **Cause found and patched 2026-12-25:** art sheet `0x110` is shorter than its crop table expects. Pointer fix tested OK; the missing right side is now drawn by `tools/career_background.py` (tested OK by the owner in 0.2.2) |
+| 3 | Garbled glyphs in some names/messages | Cause found: 879 scripts still held Japanese text and the NA font has only 128 glyphs. Translated into English (releases 0.1.0 to 0.2.2); right on the screens the owner has seen (`notes/career-text.md`) |
 | 4 | Squad teammates named `BRA-SM01`…`BRA-SM15` | **Not a load failure:** the career overlay data holds these placeholder names literally (ROM `0x573634`–`0x574494`, 23 countries × 20 entries `XXX-SMnn`, after team names `NOENTRY`, `Test TM`, `Local TM`, `Town TM`). Whether the EU build has real names there is unknown |
+| 5 | Career hub item "Test mode for Developer." | Variable viewer (~90 named values, event flags and player attributes) and a story event launcher, both behind a Japanese submenu; see journal 2026-12-25 and `docs/phase2-plan.md` §D |
 
 ## NA vs EU (preliminary)
 
@@ -86,10 +98,7 @@ Details: `notes/hypotheses.md`.
 
 ## Next
 
-1. Run the mode-byte test (issue 1). If it hangs: pause, record the PC in
-   Debugger → Commands and the last console lines.
-2. Investigate issues 2 and 3.
-3. Compare the NA career overlays with the three EU candidate sections
-   at instruction level (needs an owned EU dump).
-4. Phase 2: turn the RAM redirect into a permanent ROM patch (BPS), e.g. a
-   restored Main Select entry.
+Phase 2 plan: [`phase2-plan.md`](phase2-plan.md). Done: graphics and
+text on the screens seen, BPS packaging. The Main Select item is built
+(0.3.0, European place in 0.3.2; tested by the owner). Left: the completeness report, the
+Expansion Pak check, the developer variant and the full test.

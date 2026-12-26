@@ -18,6 +18,10 @@ found with tools/relative_search.py (2026-12-12):
     0x51         apostrophe
     0xFF 0x10    line break       (shown as '/')
     0xFF 0x11    end of entry     (shown as ' | ')
+    0xF6-0xFB nn two-byte code, index = (lead - 0xF6) * 256 + nn:
+                 0x5E-0xAD hiragana, 0xAE-0xFD katakana (standard order
+                 without the three obsolete letters of each set), found
+                 2026-12-25; kanji are not decoded, shown as <index>
     anything else is shown as {hh}
 
 Usage:
@@ -49,10 +53,28 @@ for i in range(26):
     TABLE[0x25 + i] = chr(ord("a") + i)
 
 
+KANA = {0x00: " ", 0x09: "\u30fc"}
+for i in range(10):
+    KANA[0x20 + i] = chr(ord("0") + i)
+for i in range(26):
+    KANA[0x2A + i] = chr(ord("A") + i)
+    KANA[0x44 + i] = chr(ord("a") + i)
+for first, start in ((0x5E, 0x3041), (0xAE, 0x30A1)):
+    # skip small wa, wi and we
+    letters = [c for c in range(start, start + 83) if c - start not in (77, 79, 80)]
+    for i, c in enumerate(letters):
+        KANA[first + i] = chr(c)
+
+
 def decode(data):
     out, i = [], 0
     while i < len(data):
         b = data[i]
+        if 0xF6 <= b <= 0xFB and i + 1 < len(data):
+            index = (b - 0xF6) * 256 + data[i + 1]
+            out.append(KANA.get(index, "<%x>" % index))
+            i += 2
+            continue
         if b == 0xFF and i + 1 < len(data) and data[i + 1] in (0x10, 0x11):
             out.append("/" if data[i + 1] == 0x10 else " | ")
             i += 2

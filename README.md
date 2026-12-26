@@ -19,13 +19,15 @@ game's menus.
 - Is the Brazilian cartridge the NA build with a manual translated from the
   European one? Or is the mode still in the ROM, hidden or disabled?
 
-## Status (2026-12-13)
+## Status (2026-12-26)
 
 The Brazilian cartridge is the North American Rev 1 ROM, and **the career
 mode is still inside it**: its text, its code and its entry point are
 intact. Forcing that entry point in Project64 boots the mode through player
-creation and into its story. Only the menu entry is missing. Starting its
-first match still hangs. Summary: [`docs/career-mode-findings.md`](docs/career-mode-findings.md).
+creation and into its story. Only the menu entry is missing.
+A patch (release 0.3.2, built from your own ROM) puts the "Career" item back on
+Main Select, with the label left in the ROM, repairs its graphics and puts the text left in Japanese into English;
+the first match plays and the story goes on. Not played to an ending yet. Summary: [`docs/career-mode-findings.md`](docs/career-mode-findings.md).
 
 What we have established:
 
@@ -50,8 +52,8 @@ What we have established:
 
 | Phase | Goal | Status |
 |-------|------|--------|
-| 1 | Find the career mode | found; boots via emulator redirect |
-| 2 | ROM hack restoring findings (BPS patch) | — |
+| 1 | Find the career mode | **done** |
+| 2 | ROM hack restoring findings (BPS patch) | in progress, 0.3.2: [`docs/phase2-plan.md`](docs/phase2-plan.md), [`patches/CHANGELOG.md`](patches/CHANGELOG.md) |
 | 3 | Native port (likely via N64Recomp) | — |
 
 ## Quick start (Linux / WSL)
@@ -104,6 +106,9 @@ removed on request of the rights holders. See the README in each of
 Tools and documentation are released under the MIT License (see `LICENSE`).
 
 ## Credits
+
+All outside sources consulted (Wikipedia, videos of the European version and
+others) are listed in [`docs/sources.md`](docs/sources.md).
 
 - Reference photos, screenshot and manual scans:
   [brunorios](https://github.com/brunorios).

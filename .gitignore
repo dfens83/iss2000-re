@@ -22,3 +22,7 @@ ghidra/
 __pycache__/
 *.pyc
 .venv/
+
+# Patched ROMs and BPS files (tools/build_patch.py)
+build/
+*.bps
