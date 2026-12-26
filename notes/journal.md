@@ -1274,3 +1274,14 @@ three readings in "Ball palettes follow the menu order".
   started in 0.1.0, not 0.2.3) and finished steps that were not marked.
 - Not claimed: a career played to an ending, or the eight normal modes played with the
   patch.
+
+## 2026-12-26 — Offline tools put into the repository
+
+- `tools/mips_run.py` (interpreter), `resources.py`, `menu_check.py`, `menu_draw.py`: written
+  by this project, used for the checks above, until now only in a temporary folder.
+- Checks: the menu of the original ROM (8 lines) and of 0.3.2 (9 lines) pass; three menus
+  broken on purpose (wrong mode, shared palette, wrong cursor move) are reported. Resources:
+  691 by the game's routine, 45 zlib, 2 raw, 5 empty, as counted before; one of each kind
+  unpacks to the size the table gives.
+- Left out: the scripts that measured the European capture (used once; the method is in the
+  entry on 0.3.2).

@@ -85,6 +85,9 @@ Evidence in `notes/journal.md` on the dates given.
 - **Resources**: the table has 743 entries, 5 of them empty. 691 unpack with the
   game's own routine (`0x80007DE8`), 45 are zlib after a 4-byte header (overlay
   ROM `0x3AB0E0`) and 2 are not compressed. (2026-12-26)
+- **Offline checks**: `tools/mips_run.py` runs routines of the game without an emulator;
+  `menu_check.py`, `menu_draw.py` and `resources.py` build on it. Use them before writing
+  a helper again. (2026-12-26)
 - **Career art**: sheet `0x110` lacks its last `0x9200` bytes (19 background tiles
   and the "Career" letters); what the patch shows there is created. The letter
   spacing in the layouts fits the European italic "Career", not the upright

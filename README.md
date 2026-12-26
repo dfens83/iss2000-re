@@ -67,6 +67,22 @@ python3 tools/find_strings.py rom/baserom.z64 --entropy
 python3 tools/check_env.py              # lists missing dependencies
 ```
 
+### Try the patch and the checks yourself
+
+Python 3 and your own ROM (USA Rev 1, SHA-1 `47a993fe…`, as `rom/baserom.z64` from the
+step above) are enough; no emulator is needed for this part.
+
+```bash
+python3 tools/build_patch.py patches/iss2000-career.json    # patched ROM and BPS in build/
+python3 tools/menu_check.py build/iss2000-career-v0.3.2.z64  # runs the menu's own code
+python3 tools/menu_draw.py build/iss2000-career-v0.3.2.z64 2 # sketch of the menu, a PNG
+python3 tools/resources.py rom/baserom.z64                   # list of art and data
+python3 tools/mips_run.py rom/baserom.z64 8000AEA8 67        # run one routine of the game
+```
+
+Each tool explains itself at the top of its file. What they write goes to `build/` and
+`notes/dumps/`, which Git ignores: it holds game data, so please do not publish it.
+
 Dependencies by phase (Python only for the scripts; Project64 on Windows
 for the emulator work): [`docs/setup.md`](docs/setup.md).
 
