@@ -1,7 +1,7 @@
 # Phase 2 plan — restore the career mode as an official Main Select entry
 
-Status: **draft for discussion** (2026-12-25). Nothing in this plan has been
-implemented yet. Every step is marked as **known** (backed by evidence in
+Status: **in progress** (updated 2026-12-26; release 0.3.2; tested by the owner).
+What is done is marked in "Progress on the goals" and in the milestones. Every step is marked as **known** (backed by evidence in
 `notes/`), **assumption** (a reasonable guess that still needs a test) or
 **to investigate** (open question).
 
@@ -18,6 +18,16 @@ which the career mode:
    build are translated into English;
 5. leaves the eight existing modes working exactly as before.
 
+### Progress on the goals (2026-12-26, release 0.3.2)
+
+| Goal | State | What is left |
+|------|-------|--------------|
+| 1. Selected from Main Select | **reached** (0.3.0, owner test): visible "Career" item, with the label of the ROM; shortcut removed in 0.3.1 | — |
+| 2. Starts and plays matches | **reached for the first match** (owner test) | later matches, up to an ending |
+| 3. No graphic corruption | **reached on the screens seen** (owner tests) | screens not reached yet; a screenshot of the "Data Change" box |
+| 4. Readable text everywhere | **reached offline** (no Japanese left in the scripts, names and calendar); right on the screens seen | reading the rest in play; wording |
+| 5. Eight modes unchanged | **no fault reported** by the owner | the full test of section F |
+
 A side goal is a **completeness report**: once every screen and string is
 readable, document how finished the mode was when it was hidden (what
 works, what is placeholder, what is missing).
@@ -31,8 +41,8 @@ works, what is placeholder, what is missing).
 | Entry B `0x801BB728` writes `5` to the mode byte, loads 4 of the overlays, starts scene `0x801BB788` (n=5). Run from Main Select it skips player creation and ends in the "gave up" bad ending | known (owner test) | `notes/step3-static-chain.md` §2; journal 2026-12-25 (entry B) |
 | With the mode byte `0x80130854` = 5 set before the Test Match, the match plays to the end and the story continues to the career hub | known (owner test) | journal 2026-12-25 |
 | Career hub has a "Test mode for Developer." item (variable viewer, Japanese submenu) | known (owner test) | journal 2026-12-25 |
-| Right-side tile corruption on career backgrounds | open | journal 2026-12-12/13 |
-| Some strings are Japanese text that the NA font cannot draw (kanji garbled, kana visible) | known for the dev submenu; unknown elsewhere | journal 2026-12-25 |
+| Right-side tile corruption on career backgrounds | cause found and patched | journal 2026-12-25 |
+| 879 scripts hold Japanese text that the NA font cannot draw | known; translated in release 0.2.3 | `notes/career-text.md` |
 | Teammates named `XXX-SMnn` are literal placeholder data | known | journal 2026-12-13 |
 | Career code overlays load at RAM `0x804B2480`+, inside the Expansion Pak range (`0x80400000`+) | known | `notes/step3-static-chain.md` §1 |
 
@@ -70,8 +80,24 @@ that makes the mode reachable without scripts, for example:
   combination is held; or
 - ~~entry B directly~~ — ruled out by A0.4: it needs an existing career.
 
+**Built 2026-12-25 and tested OK by the owner** (career opens, the Test
+Match ends without the black screen): `patches/career-shortcut.json`
+makes **D-pad left on Main Select** open the career (mode byte 5, scene
+slot 8). Build it with
+`python3 tools/build_patch.py patches/career-shortcut.json`; structure and
+addresses in the journal (2026-12-25, Main Select).
+
+Taken out of the release in 0.3.1, once the visible item worked.
+
 This version is only a test vehicle: it proves the patch pipeline (E) and
 gives the owner a ROM to play without the debugger.
+
+**Found 2026-12-26:** the ROM still holds the item's own art: label, glow, motion blur and
+ball caption "Career" (sprites 21, 31, 13, 50), as the fourth item, moved off the screen;
+"Euro Cup" took its line (journal; `tools/menu_items.py`). A2 uses this art, so no label has
+to be drawn. Left to solve: a ninth line, since Euro Cup stays.
+**Built in 0.3.0** (`tools/menu_career.py`): nine lines, "Career" fifth; tested by the owner.
+**0.3.2:** "Career" second, as in the European menu; tested by the owner.
 
 **A2. Official item (v1.0).** Add a ninth item, **"CAREER"**, to Main
 Select: extend the item table and cursor limits, add the label (reuse the
@@ -100,6 +126,16 @@ Candidate causes (all **assumptions**), cheapest test first:
 | G3 | RAM overlap: a career overlay or its BSS overwrites a texture/heap buffer | Watchpoints on the corrupted texture's RAM; compare overlay ranges with the heap map |
 | G4 | Hi-res / framebuffer width mismatch (right side only suggests a stride issue) | Check the VI and color image width used in career scenes vs other modes |
 
+Status 2026-12-25: **cause found; none of G1-G4.** Art sheet `0x110` is
+`0x9200` bytes shorter than its crop table expects: the right side of the
+background photo is missing and 123 later crops point to the wrong place
+(journal, 2026-12-25). `patches/career-graphics.json` moves the crops and
+puts a dark block where the art is missing. **Tested by the owner
+2026-12-25:** panel, month, gauges, icons and logo are clean on the hub and
+story screens. The fill showed as a dark checker pattern, so release 0.2.3
+loads a right side drawn by `tools/career_background.py`, guided by public
+images of the PAL version (tested OK by the owner in 0.2.2).
+
 Exit: the fix is a data or code patch included in the BPS, with before /
 after evidence in the journal.
 
@@ -119,27 +155,30 @@ trace the dev submenu draw to see which codes it sends. The full dump
 stays in `notes/dumps/` (git-ignored); only counts and short excerpts go
 into `notes/`.
 
-**C2. Decode the Japanese text.** The NA font lacks the kanji, so the
-codes must be mapped by other means. Options:
+First count (2026-12-25, `tools/jp_text_scan.py`): about 880 of 4,799
+scripts contain two-byte text; about 55% of its codes have no glyph in the
+NA font (128 glyphs), so the game draws unrelated memory instead. This
+list includes scripts that may never be shown.
 
-- glyph codes → characters from the Japanese release (*Perfect Striker 2*)
-  font, which needs an **owned JP dump** (not committed);
-- kana by reading the glyphs that do render; kanji by context and code
-  ordering (weak);
-- the EU build, if its career text differs (needs an owned EU dump).
+**Kana solved 2026-12-25** without any JP dump: the codes follow the
+standard kana order (`tools/text_dump.py` prints them). About 86% of the
+two-byte codes are now readable; about 695 distinct kanji are not.
 
-**C3. Translate into English.** Write new English text for each Japanese
-string in the existing Latin encoding. Where the English is longer than
-the slot, move the string to free ROM space and repoint it (needs the
-pointer tables found in C1). Translation source in the repo holds only
-**string IDs, offsets and our own English text**, never the original
-Japanese bytes (repository hard rule 1). *Owner decision needed:* whether
-the original Japanese wording may be quoted at all in notes (short
-excerpts only, as for other findings).
+**C2. Decode the kanji. Done 2026-12-25** by context plus code order (the
+codes are sorted by Chinese-style reading); no JP or EU dump was needed.
+Method, certainty and names: `notes/career-text.md`.
+
+**C3. Translate into English. Built 2026-12-25; seen in game by the owner on the
+screens reached so far.**
+4,385 script entries and 249 other texts in `patches/career-text-en.json`, applied by
+`tools/career_text.py`; bodies are packed again inside their blocks, so no
+free ROM space was needed. The repo holds only script numbers, offsets and our
+own English text. Open: review of the wording after playing.
 
 **C4. Placeholder data (optional).** `XXX-SMnn` names and `Test TM` are
 data the developers left. Options: keep them (historical accuracy) or
-generate plausible names in a separate optional patch. Default: keep.
+generate plausible names in a separate optional patch. Default: keep. Recorded
+for milestone M5 (`rom-faults.md`, R4-R6).
 
 ### D. Developer test mode
 
@@ -149,10 +188,13 @@ face/name selector; Japanese submenu).
 
 Plan:
 
+0. The submenu is "career mode test": Test (A), Test (M), no test. Test (M)
+   is an **event launcher** (scripts `0x107C`-`0x10A0`): each page starts one
+   of two story events or goes to the next page (journal 2026-12-25).
 1. Map the variable list (index → name → meaning → RAM address) and the
    controls of the viewer. Useful to test story events without playing
    months of calendar, and to measure completeness.
-2. Translate its submenu (part of C).
+2. Translate its submenu (part of C). Built 2026-12-25 (release 0.2.3).
 3. Release choice (**owner decision**): build two patch variants,
    `release` (item hidden) and `dev` (item kept). Default proposal: keep it
    only in `dev`.
@@ -162,7 +204,8 @@ Plan:
 1. `tools/build_patch.py` (stdlib only): read `rom/baserom.z64`, check its
    SHA-1, apply the edits listed in a patch definition file (address,
    new bytes, comment), **recompute the N64 header checksum** (CIC 6102),
-   write `build/iss2000-career.z64` (git-ignored) and a BPS file.
+   write `build/iss2000-career-v<version>.z64` (git-ignored) and a BPS file.
+   Version rules and history: `patches/CHANGELOG.md`.
 2. BPS encoder/decoder in stdlib Python (or document Flips as an external
    tool), with a round-trip test.
 3. Patch definition files are original work: addresses and new bytes we
@@ -199,19 +242,20 @@ states, change one thing at a time.
 
 ## Milestones
 
-| # | Deliverable | Depends on |
-|---|-------------|------------|
-| M0 | Mode ID map, Main Select structure, entry B result (done), text inventory | — |
-| M1 | `v0.1` BPS: career reachable without scripts, mode byte set | A0, E |
-| M2 | Graphics fixed | B |
-| M3 | Japanese text decoded and translated; completeness report draft | C, D1 |
-| M4 | `v1.0`: official "CAREER" item, release + dev variants, full test pass | A2, A3, D3, F |
+| # | Deliverable | Depends on | State (2026-12-26) |
+|---|-------------|------------|--------------------|
+| M0 | Mode ID map, Main Select structure, entry B result, text inventory | — | **done**, but the mode IDs come from static reading, not checked in game; menu labels and positions found 2026-12-26 |
+| M1 | First BPS: career reachable without scripts, mode byte set | A0, E | **done** (0.0.0, owner test) |
+| M2 | Graphics fixed | B | **done on the screens seen** (0.2.9, owner test) |
+| M3 | Japanese text decoded and translated; completeness report draft | C, D1 | **partly**: text done (0.2.2); variable map and report not started |
+| M4 | `v1.0`: official "CAREER" item, release + dev variants, full test pass | A2, A3, D3, F | item **done** (0.3.0, owner test); the rest open |
+| M5 | Faults of the ROM itself, listed in [`rom-faults.md`](rom-faults.md) (R1-R7). Possible future work, after `v1.0`; each fix needs the owner's yes. M4 does not wait for it | M4, owner | open, list started |
 
 ## Open decisions for the owner
 
 1. Distribute the BPS (GitHub Releases) or keep it private.
 2. Dev mode in the release build or only in the `dev` variant.
-3. Keep or replace the placeholder names.
+3. Keep or replace the placeholder names (kept for now; milestone M5).
 4. Whether owned JP / EU dumps are available for C2.
 5. Whether real hardware (N64 + Expansion Pak + flash cart) is available
    for F.
