@@ -1285,3 +1285,17 @@ three readings in "Ball palettes follow the menu order".
   unpacks to the size the table gives.
 - Left out: the scripts that measured the European capture (used once; the method is in the
   entry on 0.3.2).
+
+## 2026-12-26 — More tools versioned; Japanese punctuation read
+
+- All 143 helper scripts of the sessions so far were reviewed (session record). Rewritten for
+  `tools/`: `disasm.py`, `sprite_check.py`, `compare_builds.py`; extended: `find_xrefs.py`
+  (`--all`), `text_dump.py` (`--script`, `--kanji`), `overlay_map.py` (importable, same
+  output). The rest were for one use, or are covered by these. Index: `tools/README.md`.
+- Checks: `sprite_check.py` passes for all 666 career layouts (12,892 rectangles) and
+  reports two faults made on purpose, one of them that of 0.2.8. `compare_builds.py` on
+  0.3.0 and 0.3.1 finds the 7 words known to differ. `find_xrefs.py` without `--all` gives
+  the same output as before.
+- **Punctuation codes** `0x01`, `0x03`-`0x06`, `0x08`, `0x0C`-`0x12` and `0xFE`: inferred from
+  their use in the 4,385 translated runs (for example `0x01` ends 1,888 runs we ended with a
+  full stop). `0x07`, `0x1A`, `0x1F` and one kanji (`0x561`) stay unread.

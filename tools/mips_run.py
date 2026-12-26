@@ -13,8 +13,9 @@ From another script:
     m.hooks[0x8004BEAC] = lambda: None  # replace a routine; arguments in m.reg[4:8]
     v0 = m.call(0x803C3448, limit=20000)
 
-Whole-number instructions only, no floating point, no graphics, sound or timers.
-A routine that needs more raises Stop with the address. Give calls a limit: with
+Whole-number instructions only, no graphics, sound or timers. A routine that needs
+more raises Stop with the address. With m.skip_float = True floating point is passed
+over (results read as 0): only for routines where it does not matter. Give calls a limit: with
 a wrong table a routine can loop for ever. Overlays and addresses: CLAUDE.md and
 notes/step3-static-chain.md.
 """
@@ -43,7 +44,7 @@ class Machine:
     def __init__(self, rom):
         self.rom, self.ram = rom, bytearray(0x800000)
         self.reg, self.hooks = [0] * 32, {DMA: self.dma}
-        self.count = 0
+        self.count, self.skip_float = 0, False
         self.load(0x1000, 0xA1000, 0x80000400)
 
     def load(self, start, end, ram):
@@ -192,6 +193,11 @@ class Machine:
                 if op == 0x3:
                     g[31] = npc + 4
                 nn = npc & 0xF0000000 | (w & 0x3FFFFFF) << 2
+            elif self.skip_float and op in (0x11, 0x31, 0x35, 0x39, 0x3d):
+                if op == 0x11 and rs == 8:
+                    raise Stop("float branch @%x" % cur)
+                if op == 0x11 and rs == 0:  # mfc1
+                    g[rt] = 0
             else:
                 raise Stop("op %x @%x" % (op, cur))
             g[0] = 0

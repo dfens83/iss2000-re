@@ -15,29 +15,50 @@ Output (one line per distinct copy, sorted by RAM destination):
     RAM <dest> <- ROM <start>-<end> (<size>)  call@ROM <offset of the jal>
 
 Calls whose arguments are computed at run time (not constants) are not
-listed; confirm hits in Ghidra or the emulator.
+listed; confirm hits in Ghidra or the emulator. Other tools use copies() and blocks().
 """
 
 import struct
 import sys
 
-if len(sys.argv) != 2: sys.exit(__doc__)
-r=open(sys.argv[1],'rb').read(); n=len(r)//4; w=struct.unpack('>%dI'%n,r[:n*4])
-JAL=0x0C000000|((0x80003964>>2)&0x3FFFFFF)
-def se(x): return x-0x10000 if x&0x8000 else x
-out=set()
-for i,x in enumerate(w):
-    if x!=JAL: continue
-    regs={}
-    for j in range(max(0,i-24),i+2):
-        y=w[j]; op=y>>26; rs=(y>>21)&31; rt=(y>>16)&31; imm=y&0xFFFF
-        if op==0x0F: regs[rt]=imm<<16
-        elif op==0x09 and rs in regs: regs[rt]=(regs[rs]+se(imm))&0xFFFFFFFF
-        elif op==0 and (y&63)==0x23: # subu
-            rd=(y>>11)&31
-            if rs in regs: regs[('end',rd)]=regs[rs]
-    a0=regs.get(4); a1=regs.get(5); end=regs.get(('end',6), regs.get(6))
-    if a0 is not None and a1 is not None and end is not None and a0<0x1000000 and a1>=0x80000000:
-        out.add((a1,a0,end,4*i))
-for a1,a0,end,at in sorted(out):
-    print('RAM 0x%08X <- ROM 0x%06X-0x%06X (0x%05X)  call@ROM 0x%06X'%(a1,a0,end,(end-a0)&0xFFFFFFFF,at))
+DMA, BOOT = 0x80003964, (0x1000, 0xA0000, 0x80000400)
+
+
+def signed(x):
+    return x - 0x10000 if x & 0x8000 else x
+
+
+def copies(rom):
+    """Sorted list of (RAM destination, ROM start, ROM end, ROM offset of the call)."""
+    words = struct.unpack(">%dI" % (len(rom) // 4), rom[:len(rom) & ~3])
+    jal, out = 0x0C000000 | (DMA >> 2) & 0x3FFFFFF, set()
+    for i, x in enumerate(words):
+        if x != jal:
+            continue
+        regs = {}
+        for y in words[max(0, i - 24):i + 2]:
+            op, rs, rt, imm = y >> 26, y >> 21 & 31, y >> 16 & 31, y & 0xFFFF
+            if op == 0x0F:                                  # lui
+                regs[rt] = imm << 16
+            elif op == 0x09 and rs in regs:                 # addiu
+                regs[rt] = regs[rs] + signed(imm) & 0xFFFFFFFF
+            elif op == 0 and y & 63 == 0x23 and rs in regs:  # subu: size = end - start
+                regs["end", y >> 11 & 31] = regs[rs]
+        start, ram, end = regs.get(4), regs.get(5), regs.get(("end", 6), regs.get(6))
+        if None not in (start, ram, end) and start < 0x1000000 and ram >= 0x80000000:
+            out.add((ram, start, end, 4 * i))
+    return sorted(out)
+
+
+def blocks(rom):
+    """Boot segment and every block the game copies: sorted (ROM start, end, RAM)."""
+    return sorted({BOOT} | {(s, e, ram) for ram, s, e, _ in copies(rom) if s < e <= len(rom)})
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    with open(sys.argv[1], "rb") as f:
+        for ram, start, end, at in copies(f.read()):
+            print("RAM 0x%08X <- ROM 0x%06X-0x%06X (0x%05X)  call@ROM 0x%06X"
+                  % (ram, start, end, end - start & 0xFFFFFFFF, at))

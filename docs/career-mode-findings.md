@@ -93,12 +93,10 @@ Details: `notes/hypotheses.md`.
 | `tools/find_xrefs.py` | Find MIPS `lui`/`addiu` pairs that build a constant |
 | `tools/overlay_map.py` | List every ROM→RAM DMA copy (overlay map) |
 | `tools/mips_peek.py` | Disassemble small ROM windows |
-| `tools/mips_run.py` | Run single routines of the game without an emulator |
-| `tools/resources.py` | List or unpack the art and data resources |
-| `tools/menu_check.py` | Run the functions of Main Select and check every line |
-| `tools/menu_draw.py` | Sketch of Main Select from a ROM (output is git-ignored) |
 | `tools/compare_syms.py` | Match two builds' code sections by function sizes (no ROM needed) |
 | `tools/pj64/` | Project64 script and its offline test (see its README) |
+
+All tools: [`tools/README.md`](../tools/README.md).
 
 ## Next
 

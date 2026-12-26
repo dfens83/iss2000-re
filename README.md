@@ -80,8 +80,20 @@ python3 tools/resources.py rom/baserom.z64                   # list of art and d
 python3 tools/mips_run.py rom/baserom.z64 8000AEA8 67        # run one routine of the game
 ```
 
-Each tool explains itself at the top of its file. What they write goes to `build/` and
-`notes/dumps/`, which Git ignores: it holds game data, so please do not publish it.
+The Japanese text left in the ROM can be read too:
+
+```bash
+python3 tools/text_dump.py rom/baserom.z64 --script 0x154  # Japanese beside our English
+python3 tools/jp_text_scan.py rom/baserom.z64              # how much Japanese is left
+python3 tools/kanji_order.py 236                           # what a kanji code can be
+```
+
+The ROM has no kanji font, so the kanji are inferred: from the order of the codes and from
+context. Method, certainty and names: [`notes/career-text.md`](notes/career-text.md).
+
+All tools: [`tools/README.md`](tools/README.md); each one explains itself at the top of
+its file. What they write goes to `build/` and `notes/dumps/`, which Git ignores: it holds
+game data, so please do not publish it.
 
 Dependencies by phase (Python only for the scripts; Project64 on Windows
 for the emulator work): [`docs/setup.md`](docs/setup.md).
