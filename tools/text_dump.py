@@ -21,7 +21,7 @@ found with tools/relative_search.py (2026-12-12):
     0xF6-0xFB nn two-byte code, index = (lead - 0xF6) * 256 + nn:
                  0x5E-0xAD hiragana, 0xAE-0xFD katakana (standard order
                  without the three obsolete letters of each set), found
-                 2026-12-25; kanji are not decoded, shown as <index>
+                 2026-12-25; kanji are shown as <index>, or read with --kanji
     anything else is shown as {hh}
 
 Usage:
@@ -34,14 +34,27 @@ Usage:
     # decode one small window (offset, byte count)
     python3 tools/text_dump.py rom/baserom.z64 --at 0x57F2E9 --len 160
 
+    # one career script: its Japanese beside our English text or, when nothing
+    # was translated, all of it (commands show as {hh})
+    python3 tools/text_dump.py rom/baserom.z64 --script 0x154
+
 Options:
     --min N   minimum letters for a run to count as text (default 12)
+    --kanji   read kanji with notes/kanji-readings.txt (always on for --script).
+              The readings are inferred, not in the ROM: it has no kanji font
+
+--script needs the original ROM: a patched one holds the English text. The English
+is our translation (patches/career-text-en.json); a * marks a meaning that depends
+on kanji read from context.
 """
 
 import argparse
+import json
+import re
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
 MAGIC_Z64 = bytes([0x80, 0x37, 0x12, 0x40])
 
 TABLE = {0x00: " ", 0x3F: ".", 0x40: "?", 0x41: "!", 0x42: ":", 0x45: "-",
@@ -66,13 +79,26 @@ for first, start in ((0x5E, 0x3041), (0xAE, 0x30A1)):
         KANA[first + i] = chr(c)
 
 
-def decode(data):
+# Punctuation, inferred from its use in about 4,400 texts and the kana around it
+# (0x08 in "tsune-zune", 0xFE as "vu" in Culvan). 0x07, 0x1A and 0x1F stay unread.
+KANA.update({0x01: "\u3002", 0x03: "\u30fb", 0x04: "\uff1a", 0x05: "\uff1f", 0x06: "\uff01",
+             0x08: "\u3005", 0x0C: "\uff5e", 0x0D: "\uff08", 0x0E: "\uff09", 0x0F: "\u300e",
+             0x10: "\u300f", 0x11: "\u300c", 0x12: "\u300d", 0xFE: "\u30f4"})
+
+
+def readings():
+    """Kanji read by this project: glyph index -> character."""
+    text = (ROOT / "notes/kanji-readings.txt").read_text(encoding="utf-8")
+    return {int(a, 16): c for a, c in re.findall(r"\b([0-9a-f]{3})=(\S)", text)}
+
+
+def decode(data, kanji={}):
     out, i = [], 0
     while i < len(data):
         b = data[i]
         if 0xF6 <= b <= 0xFB and i + 1 < len(data):
             index = (b - 0xF6) * 256 + data[i + 1]
-            out.append(KANA.get(index, "<%x>" % index))
+            out.append(KANA.get(index) or kanji.get(index, "<%x>" % index))
             i += 2
             continue
         if b == 0xFF and i + 1 < len(data) and data[i + 1] in (0x10, 0x11):
@@ -126,15 +152,34 @@ def main():
     ap.add_argument("--at", metavar="OFFSET")
     ap.add_argument("--len", type=int, default=160)
     ap.add_argument("--min", type=int, default=12)
+    ap.add_argument("--kanji", action="store_true")
+    ap.add_argument("--script", metavar="NUMBER")
     args = ap.parse_args()
 
     rom = Path(args.rom).read_bytes()
     if rom[:4] != MAGIC_Z64:
         sys.exit("error: expected a z64 (big-endian) ROM")
 
+    kanji = readings() if args.kanji or args.script else {}
+    if args.script:
+        with open(ROOT / "patches/career-text-en.json", encoding="utf-8") as f:
+            entries = [e for e in json.load(f)["entries"] if int(e["s"], 0) == int(args.script, 0)]
+        for e in entries:
+            off = int(e["at"], 0)
+            print(f"0x{off:06X}  {decode(rom[off:off + e['n']], kanji)}\n    {'*' if e.get('kanji') else ' '} {e['en']}")
+        if not entries:
+            from career_text import COUNT, TABLE_ROM, to_rom
+            table = [int.from_bytes(rom[TABLE_ROM + 4 * i:TABLE_ROM + 4 * i + 4], "big") for i in range(COUNT)]
+            number = int(args.script, 0)
+            if not 0 <= number < COUNT:
+                sys.exit("scripts go from 0 to 0x%x" % (COUNT - 1))
+            off, later = to_rom(table[number]), [to_rom(p) for p in table if p > table[number]]
+            print(f"0x{off:06X}  {decode(rom[off:min(later + [off + 512])], kanji)}")
+        return
+
     if args.at:
         off = int(args.at, 0)
-        print(f"0x{off:08X}  {decode(rom[off:off + min(args.len, 512)])}")
+        print(f"0x{off:08X}  {decode(rom[off:off + min(args.len, 512)], kanji)}")
         return
 
     found = list(runs(rom, args.min))
@@ -143,14 +188,14 @@ def main():
         p.parent.mkdir(parents=True, exist_ok=True)
         with p.open("w", encoding="utf-8") as f:
             for off, chunk in found:
-                f.write(f"0x{off:08X}\t{decode(chunk)}\n")
+                f.write(f"0x{off:08X}\t{decode(chunk, kanji)}\n")
         print(f"{len(found)} text runs written to {p}")
 
     for k in args.k:
         print(f"== {k}")
         hits = 0
         for off, chunk in found:
-            text = decode(chunk)
+            text = decode(chunk, kanji)
             pos = text.lower().find(k.lower())
             while pos != -1:
                 lo = max(0, pos - 50)

@@ -1274,3 +1274,34 @@ three readings in "Ball palettes follow the menu order".
   started in 0.1.0, not 0.2.3) and finished steps that were not marked.
 - Not claimed: a career played to an ending, or the eight normal modes played with the
   patch.
+
+## 2026-12-26 — Offline tools put into the repository
+
+- `tools/mips_run.py` (interpreter), `resources.py`, `menu_check.py`, `menu_draw.py`: written
+  by this project, used for the checks above, until now only in a temporary folder.
+- Checks: the menu of the original ROM (8 lines) and of 0.3.2 (9 lines) pass; three menus
+  broken on purpose (wrong mode, shared palette, wrong cursor move) are reported. Resources:
+  691 by the game's routine, 45 zlib, 2 raw, 5 empty, as counted before; one of each kind
+  unpacks to the size the table gives.
+- Left out: the scripts that measured the European capture (used once; the method is in the
+  entry on 0.3.2).
+
+## 2026-12-26 — More tools versioned; Japanese punctuation read
+
+- All 143 helper scripts of the sessions so far were reviewed (session record). Rewritten for
+  `tools/`: `disasm.py`, `sprite_check.py`, `compare_builds.py`; extended: `find_xrefs.py`
+  (`--all`), `text_dump.py` (`--script`, `--kanji`), `overlay_map.py` (importable, same
+  output). The rest were for one use, or are covered by these. Index: `tools/README.md`.
+- Checks: `sprite_check.py` passes for all 666 career layouts (12,892 rectangles) and
+  reports two faults made on purpose, one of them that of 0.2.8. `compare_builds.py` on
+  0.3.0 and 0.3.1 finds the 7 words known to differ. `find_xrefs.py` without `--all` gives
+  the same output as before.
+- **Punctuation codes** `0x01`, `0x03`-`0x06`, `0x08`, `0x0C`-`0x12` and `0xFE`: inferred from
+  their use in the 4,385 translated runs (for example `0x01` ends 1,888 runs we ended with a
+  full stop). `0x07`, `0x1A`, `0x1F` and one kanji (`0x561`) stay unread.
+- Every command in the docstrings of `tools/*.py` was run in a fresh clone from GitHub with
+  the ROM in `rom/` (except `compare_syms.py`, which needs outside symbol files): all work, and
+  0.3.2 builds to the same SHA-1. `career_text.py` and `career_background.py` depended on the
+  current folder: corrected. The offline test of
+  `tools/pj64/career_watch.js` passes there too, with Node.js of Linux (26.15) and of Windows;
+  the script itself was not run again in the emulator.

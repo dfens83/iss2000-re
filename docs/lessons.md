@@ -106,10 +106,17 @@ in `notes/journal.md` on the date given.
 28. **Look for the finished game early.** The place and the colour of the "Career" item were
     argued from tables for several rounds; two minutes of a European video settled both.
     A gap in a numbered series (`0x31`) was the right clue: it gave the place as well.
+29. **A helper used twice belongs in `tools/`.** The interpreter and the menu test lived in a
+    temporary folder that was wiped more than once and had to be recovered from the session
+    record. A review of all 143 helper scripts written so far showed the most used one, a
+    disassembler (45 calls), had been left out as well. Rule 8 of `CLAUDE.md`.
 
 ## Checks for each release
 
 - `python3 tools/build_patch.py patches/iss2000-career.json` (BPS round trip)
 - `python3 tools/mirror_check.py build/<release>.z64 --base rom/baserom.z64`
 - `python3 tools/jp_text_scan.py build/<release>.z64`
+- `python3 tools/menu_check.py build/<release>.z64`
+- `python3 tools/sprite_check.py rom/baserom.z64`
+- `python3 tools/compare_builds.py build/<previous>.z64 build/<release>.z64 --base rom/baserom.z64 --bps build/<release>.bps`
 - Open the ROM without a save state and look at the screens that changed.

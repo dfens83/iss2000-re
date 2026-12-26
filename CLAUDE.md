@@ -53,6 +53,16 @@ restores what is found and, later, a native PC port.
    by this project). Never present an inference as a ROM fact.
 7. Prefer small, dependency-free Python 3 scripts in `tools/`. Each script
    has a docstring with usage.
+8. **Reusable scripts are saved in the repository** (owner decision, 2026-12-26). At the
+   start of a session read `tools/README.md`, and use or extend what is there before
+   writing a script. A script that can serve again goes to `tools/` in the same session,
+   with paths relative to the repository (it must work in a fresh clone with the ROM at
+   `rom/baserom.z64`), a docstring, a test with a known right and a known wrong case, and a line in
+   `tools/README.md`. Temporary folders are wiped: only throw-away scripts stay there.
+   The tools are **living tools**: when one shows an error or unexpected behaviour, find
+   the cause and correct the tool itself in the repository, not with a script beside it.
+   Then run its checks again, and those of the tools that import it, and note in the
+   journal any earlier result the error may have affected.
 
 ## Known facts (with sources)
 
@@ -85,6 +95,10 @@ Evidence in `notes/journal.md` on the dates given.
 - **Resources**: the table has 743 entries, 5 of them empty. 691 unpack with the
   game's own routine (`0x80007DE8`), 45 are zlib after a 4-byte header (overlay
   ROM `0x3AB0E0`) and 2 are not compressed. (2026-12-26)
+- **Offline checks**: `tools/mips_run.py` runs routines of the game without an emulator;
+  `menu_check.py`, `menu_draw.py`, `sprite_check.py` and `resources.py` build on it.
+  Reading code: `disasm.py`, `find_xrefs.py --all`. Comparing releases:
+  `compare_builds.py`. (2026-12-26)
 - **Career art**: sheet `0x110` lacks its last `0x9200` bytes (19 background tiles
   and the "Career" letters); what the patch shows there is created. The letter
   spacing in the layouts fits the European italic "Career", not the upright
@@ -181,7 +195,8 @@ CLAUDE.md            this file
 README.md            public overview
 .claude/             Claude Code settings and slash commands
 .githooks/           pre-commit guard against ROM commits
-tools/               analysis scripts (Python 3, stdlib only)
+tools/               analysis scripts (Python 3, stdlib only);
+                     index: tools/README.md
 tools/pj64/          Project64 scripts + offline test (README inside)
 docs/                guides and technical documentation
                      (summary: docs/career-mode-findings.md)
@@ -215,8 +230,8 @@ rom/                 owner's ROM, git-ignored (expected: rom/baserom.z64)
 
 ## Session checklist
 
-1. Read `notes/journal.md` (latest entries), `notes/hypotheses.md` and
-   `docs/lessons.md`.
+1. Read `notes/journal.md` (latest entries), `notes/hypotheses.md`,
+   `docs/lessons.md` and `tools/README.md` (the tools at hand).
 2. Confirm with the owner what he wants to do today.
 3. After any finding: update journal + hypotheses, then propose a commit. What can be
    reused goes to "Technical findings to reuse" here, mistakes to `docs/lessons.md`,

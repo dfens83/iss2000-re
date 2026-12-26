@@ -96,6 +96,8 @@ Details: `notes/hypotheses.md`.
 | `tools/compare_syms.py` | Match two builds' code sections by function sizes (no ROM needed) |
 | `tools/pj64/` | Project64 script and its offline test (see its README) |
 
+All tools: [`tools/README.md`](../tools/README.md).
+
 ## Next
 
 Phase 2 plan: [`phase2-plan.md`](phase2-plan.md). Done: graphics and

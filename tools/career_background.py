@@ -17,6 +17,7 @@ per pixel is enough: level = green + blue, 0 to about 440.
 """
 import struct
 import sys
+from pathlib import Path
 
 PALETTE_ROM = 0x54D250
 STEP = 4  # the smooth field is solved on a grid of 4x4 pixels
@@ -120,7 +121,7 @@ def blocks(base):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    with open("rom/baserom.z64", "rb") as f:
+    with open(Path(__file__).resolve().parent.parent / "rom/baserom.z64", "rb") as f:
         base = f.read()
     pal = [bytes((c >> s & 31) * 255 // 31 for s in (11, 6, 1))
            for c in struct.unpack_from(">256H", base, PALETTE_ROM)]
