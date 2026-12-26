@@ -1,6 +1,6 @@
 # Phase 2 plan — restore the career mode as an official Main Select entry
 
-Status: **in progress** (updated 2026-12-26; release 0.3.2; tested by the owner).
+Status: **in progress** (updated 2026-12-26; release 0.3.2, whose menu item the owner tested).
 What is done is marked in "Progress on the goals" and in the milestones. Every step is marked as **known** (backed by evidence in
 `notes/`), **assumption** (a reasonable guess that still needs a test) or
 **to investigate** (open question).
@@ -22,11 +22,11 @@ which the career mode:
 
 | Goal | State | What is left |
 |------|-------|--------------|
-| 1. Selected from Main Select | **reached** (0.3.0, owner test): visible "Career" item, with the label of the ROM; shortcut removed in 0.3.1 | — |
+| 1. Selected from Main Select | **reached** (0.3.0; 0.3.2 with the place and ball colour of the European menu; owner tests) | — |
 | 2. Starts and plays matches | **reached for the first match** (owner test) | later matches, up to an ending |
 | 3. No graphic corruption | **reached on the screens seen** (owner tests) | screens not reached yet; a screenshot of the "Data Change" box |
 | 4. Readable text everywhere | **reached offline** (no Japanese left in the scripts, names and calendar); right on the screens seen | reading the rest in play; wording |
-| 5. Eight modes unchanged | **no fault reported** by the owner | the full test of section F |
+| 5. Eight modes unchanged | **not shown yet**: the old items open the same modes and scenes offline, and the owner reported no fault | playing the eight modes (section F) |
 
 A side goal is a **completeness report**: once every screen and string is
 readable, document how finished the mode was when it was hidden (what
@@ -42,7 +42,7 @@ works, what is placeholder, what is missing).
 | With the mode byte `0x80130854` = 5 set before the Test Match, the match plays to the end and the story continues to the career hub | known (owner test) | journal 2026-12-25 |
 | Career hub has a "Test mode for Developer." item (variable viewer, Japanese submenu) | known (owner test) | journal 2026-12-25 |
 | Right-side tile corruption on career backgrounds | cause found and patched | journal 2026-12-25 |
-| 879 scripts hold Japanese text that the NA font cannot draw | known; translated in release 0.2.3 | `notes/career-text.md` |
+| 879 scripts hold Japanese text that the NA font cannot draw | known; translated in releases 0.1.0 to 0.2.2 | `notes/career-text.md` |
 | Teammates named `XXX-SMnn` are literal placeholder data | known | journal 2026-12-13 |
 | Career code overlays load at RAM `0x804B2480`+, inside the Expansion Pak range (`0x80400000`+) | known | `notes/step3-static-chain.md` §1 |
 
@@ -50,13 +50,17 @@ works, what is placeholder, what is missing).
 
 ### A. Menu entry (Main Select)
 
-**A0. Prerequisites (to investigate)**
+**A0. Prerequisites** (state 2026-12-26: 1, 2 and 4 done; 3 open, and not needed for
+the item)
 
-1. **Mode ID map.** Run `docs/step3-pj64-runbook.md` §2: record the mode
+1. **Mode ID map — done.** Read from the menu's own functions, run in a simulator:
+   Pre-season 0, Option 1, PK 2, Scenario 3, Training 4, World League 6, International
+   Cup 7, Euro Cup 13; `5` is used by none of them. Original task: run `docs/step3-pj64-runbook.md` §2: record the mode
    byte value and scene start for each of the eight visible modes. We must
    confirm that `5` is not already used by a visible mode, and learn how the
    menu sets the byte for the others.
-2. **Main Select structure.** Find, in the Main Select overlay (ROM
+2. **Main Select structure — done** (`tools/menu_items.py`, `tools/menu_career.py`).
+   Original task: find, in the Main Select overlay (ROM
    `0x32F090` → RAM `0x803AC000`; start `0x803C2FB0`), the data that drives
    the menu: item count, cursor wrap limits, item → scene/mode mapping,
    item labels (text or textures?) and their screen positions.
@@ -99,7 +103,7 @@ to be drawn. Left to solve: a ninth line, since Euro Cup stays.
 **Built in 0.3.0** (`tools/menu_career.py`): nine lines, "Career" fifth; tested by the owner.
 **0.3.2:** "Career" second, as in the European menu; tested by the owner.
 
-**A2. Official item (v1.0).** Add a ninth item, **"CAREER"**, to Main
+**A2. Official item (v1.0). Done: 0.3.0, final place in 0.3.2.** Original task: add a ninth item, **"CAREER"**, to Main
 Select: extend the item table and cursor limits, add the label (reuse the
 text table or a texture, depending on A0.2), and map it to the career
 entry with mode byte `5`. If a ninth item does not fit the layout,
@@ -130,11 +134,11 @@ Status 2026-12-25: **cause found; none of G1-G4.** Art sheet `0x110` is
 `0x9200` bytes shorter than its crop table expects: the right side of the
 background photo is missing and 123 later crops point to the wrong place
 (journal, 2026-12-25). `patches/career-graphics.json` moves the crops and
-puts a dark block where the art is missing. **Tested by the owner
+puts a dark block where the art is missing (0.0.0). **Tested by the owner
 2026-12-25:** panel, month, gauges, icons and logo are clean on the hub and
-story screens. The fill showed as a dark checker pattern, so release 0.2.3
+story screens. The fill showed as a dark checker pattern, so release 0.1.0
 loads a right side drawn by `tools/career_background.py`, guided by public
-images of the PAL version (tested OK by the owner in 0.2.2).
+images of the PAL version (tested by the owner in 0.1.0).
 
 Exit: the fix is a data or code patch included in the BPS, with before /
 after evidence in the journal.
@@ -194,12 +198,16 @@ Plan:
 1. Map the variable list (index → name → meaning → RAM address) and the
    controls of the viewer. Useful to test story events without playing
    months of calendar, and to measure completeness.
-2. Translate its submenu (part of C). Built 2026-12-25 (release 0.2.3).
+2. Translate its submenu (part of C). Built 2026-12-25 (release 0.1.0); not
+   seen in game yet.
 3. Release choice (**owner decision**): build two patch variants,
    `release` (item hidden) and `dev` (item kept). Default proposal: keep it
    only in `dev`.
 
 ### E. Patch packaging
+
+State 2026-12-26: 1 to 3 done, except the owner's decision on giving out the BPS.
+The version numbers in 4 were a plan; the rules in use are in `patches/CHANGELOG.md`.
 
 1. `tools/build_patch.py` (stdlib only): read `rom/baserom.z64`, check its
    SHA-1, apply the edits listed in a patch definition file (address,
@@ -242,14 +250,30 @@ states, change one thing at a time.
 
 ## Milestones
 
-| # | Deliverable | Depends on | State (2026-12-26) |
-|---|-------------|------------|--------------------|
-| M0 | Mode ID map, Main Select structure, entry B result, text inventory | — | **done**, but the mode IDs come from static reading, not checked in game; menu labels and positions found 2026-12-26 |
+Reviewed 2026-12-26, release 0.3.2, against the owner's tests in the journal and the
+changelog. **Done: M0, M1, M2 (on the screens seen). Partly: M3, M4. Open: M5.**
+
+| # | Deliverable | Depends on | State |
+|---|-------------|------------|-------|
+| M0 | Mode ID map, Main Select structure, entry B result, text inventory | — | **done** |
 | M1 | First BPS: career reachable without scripts, mode byte set | A0, E | **done** (0.0.0, owner test) |
-| M2 | Graphics fixed | B | **done on the screens seen** (0.2.9, owner test) |
-| M3 | Japanese text decoded and translated; completeness report draft | C, D1 | **partly**: text done (0.2.2); variable map and report not started |
-| M4 | `v1.0`: official "CAREER" item, release + dev variants, full test pass | A2, A3, D3, F | item **done** (0.3.0, owner test); the rest open |
-| M5 | Faults of the ROM itself, listed in [`rom-faults.md`](rom-faults.md) (R1-R7). Possible future work, after `v1.0`; each fix needs the owner's yes. M4 does not wait for it | M4, owner | open, list started |
+| M2 | Graphics fixed | B | **done on the screens seen** (0.2.9, owner test); a fault on a screen not seen yet opens it again |
+| M3 | Japanese text decoded and translated; completeness report draft | C, D1 | **partly**, see below |
+| M4 | `v1.0`: official "CAREER" item, release + dev variants, full test pass | A2, A3, D3, F | **partly**, see below |
+| M5 | Faults of the ROM itself, listed in [`rom-faults.md`](rom-faults.md) (R1-R8). Possible future work, after `v1.0`; each fix needs the owner's yes. M4 does not wait for it | M4, owner | **open**, list started |
+
+What is left in M3 and M4:
+
+- M3
+  - [x] text decoded and translated (0.1.0 to 0.2.2)
+  - [ ] map of the developer variables (D1)
+  - [ ] completeness report
+- M4
+  - [x] official item on Main Select (0.3.0; European place in 0.3.2; owner tests)
+  - [ ] behaviour without the Expansion Pak (A3)
+  - [ ] developer item: release and dev variants (D3, owner's decision)
+  - [ ] full test (F): the eight normal modes, the career up to an ending, saving and
+    loading; so far one core and one video plugin
 
 ## Open decisions for the owner
 

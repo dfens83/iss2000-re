@@ -1263,3 +1263,14 @@ three readings in "Ball palettes follow the menu order".
   Main Select also at the left and top. This fits the earlier reading: right and bottom come
   from the emulator window (inferred), left and top from where the game puts the menu
   background; older versions have both. Owner's decision: leave it as it is.
+
+## 2026-12-26 — Milestones reviewed at 0.3.2
+
+- Done: M0, M1, and M2 on the screens seen. Partly: M3 (text done, report missing) and M4
+  (menu item done, full test missing). Open: M5. Lists: `docs/phase2-plan.md`.
+- M0 loses its reservation: the mode IDs now come from running the menu's own functions,
+  and Career opens in game with mode 5.
+- Corrected in the plan: wrong release numbers (the background and the translation
+  started in 0.1.0, not 0.2.3) and finished steps that were not marked.
+- Not claimed: a career played to an ending, or the eight normal modes played with the
+  patch.

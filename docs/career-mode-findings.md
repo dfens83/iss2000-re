@@ -100,4 +100,5 @@ Details: `notes/hypotheses.md`.
 
 Phase 2 plan: [`phase2-plan.md`](phase2-plan.md). Done: graphics and
 text on the screens seen, BPS packaging. The Main Select item is built
-(0.3.0, tested by the owner). Left: the completeness report and the full test.
+(0.3.0, European place in 0.3.2; tested by the owner). Left: the completeness report, the
+Expansion Pak check, the developer variant and the full test.

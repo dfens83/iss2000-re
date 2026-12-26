@@ -146,9 +146,10 @@ Tracked in `notes/hypotheses.md`. Summary:
   `0x80130854` = 5 the match plays and the story reaches the career hub,
   which has a "Test mode for Developer." item (journal 2026-12-25).
   Phase 2 plan: `docs/phase2-plan.md`.
-- **Phase 2 milestones** (2026-12-26): M0 and M1 done, M2 done on the screens seen,
-  M3 partly (completeness report missing), M4 (item done, full test missing) and M5
-  (faults of the ROM) open.
+- **Phase 2 milestones** (reviewed 2026-12-26, release 0.3.2): M0 and M1 done, M2 done on
+  the screens seen; M3 partly (text done; variable map and completeness report missing);
+  M4 partly (menu item done; Expansion Pak check, dev variant and full test missing); M5
+  (faults of the ROM) open. Lists: `docs/phase2-plan.md`.
 - **2026-12-26: patch 0.2.9 built** (menu shortcut, graphics, English text, sprite
   fix for the whole game, italic letters); tested by the owner, all right.
   Versions: `patches/CHANGELOG.md`; translation:
