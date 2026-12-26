@@ -20,7 +20,7 @@ Usage:
     python3 tools/find_xrefs.py rom/baserom.z64 --lo 0x8007ABD0 --hi 0x8007ABD1
 
     # the same, in every block of code the game loads
-    python3 tools/find_xrefs.py rom/baserom.z64 --lo 0x803CB308 --hi 0x803CB309 --all
+    python3 tools/find_xrefs.py rom/baserom.z64 --lo 0x80130854 --hi 0x80130855 --all
 
 Options:
     --all                    search the boot segment and every block of

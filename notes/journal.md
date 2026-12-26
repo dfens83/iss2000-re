@@ -1299,3 +1299,7 @@ three readings in "Ball palettes follow the menu order".
 - **Punctuation codes** `0x01`, `0x03`-`0x06`, `0x08`, `0x0C`-`0x12` and `0xFE`: inferred from
   their use in the 4,385 translated runs (for example `0x01` ends 1,888 runs we ended with a
   full stop). `0x07`, `0x1A`, `0x1F` and one kanji (`0x561`) stay unread.
+- Every command in the docstrings of `tools/*.py` was run in a fresh clone from GitHub with
+  the ROM in `rom/` (except `compare_syms.py`, which needs outside symbol files): all work, and
+  0.3.2 builds to the same SHA-1. `career_text.py` and `career_background.py` depended on the
+  current folder: corrected. The scripts in `tools/pj64/` were not run (they need Windows).

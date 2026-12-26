@@ -56,7 +56,8 @@ restores what is found and, later, a native PC port.
 8. **Reusable scripts are saved in the repository** (owner decision, 2026-12-26). At the
    start of a session read `tools/README.md`, and use or extend what is there before
    writing a script. A script that can serve again goes to `tools/` in the same session,
-   with a docstring, a test with a known right and a known wrong case, and a line in
+   with paths relative to the repository (it must work in a fresh clone with the ROM at
+   `rom/baserom.z64`), a docstring, a test with a known right and a known wrong case, and a line in
    `tools/README.md`. Temporary folders are wiped: only throw-away scripts stay there.
    The tools are **living tools**: when one shows an error or unexpected behaviour, find
    the cause and correct the tool itself in the repository, not with a script beside it.

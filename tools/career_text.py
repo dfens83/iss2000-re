@@ -158,7 +158,7 @@ def apply(base, path):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    base = Path("rom/baserom.z64").read_bytes()
+    base = (Path(__file__).resolve().parent.parent / "rom/baserom.z64").read_bytes()
     out = apply(base, sys.argv[1])
     for off, data in out:
         diff = sum(a != b for a, b in zip(base[off:off + len(data)], data))

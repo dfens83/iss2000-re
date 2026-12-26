@@ -1,8 +1,17 @@
 # Tools
 
 Look here before writing a script. Python 3, standard library only; each file explains
-its use at the top. All need your own ROM at `rom/baserom.z64`; what they write goes to
-`build/` and `notes/dumps/`, which Git ignores because it holds game data.
+its use at the top. What they write goes to `build/` and `notes/dumps/`, which Git ignores
+because it holds game data.
+
+After cloning, put the ROM of your own cartridge (USA Rev 1) in the folder `rom/` and give
+it the name the tools expect. Any byte order will do:
+
+```bash
+python3 tools/rom_info.py rom/YOUR_FILE --convert rom/baserom.z64
+```
+
+The commands are written to be run from the root of the repository. No path needs changing.
 
 A script that can be used again belongs in this folder, with a docstring, and in this list.
 
